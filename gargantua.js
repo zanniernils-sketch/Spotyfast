@@ -123,6 +123,114 @@ window.animer = function() {
       if (j === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
     }
     ctx.stroke();
+  } else if (modeVisu === "nebula") {
+    var dxN = gActif ? Math.max(-1, Math.min(1, (sMouseX - cx) / (W * 0.5))) : 0;
+    var dyN = gActif ? Math.max(-1, Math.min(1, (sMouseY - cy) / (H * 0.5))) : 0;
+    var radBase = Math.min(W, H) * 0.26 + bass * 42;
+    var rotY = now * 0.45 + dxN * 1.4;
+    var rotX = Math.sin(now * 0.25) * 0.35 + dyN * 1.1;
+    var cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var coreG = ctx.createRadialGradient(cx, cy, 4, cx, cy, radBase * 1.35);
+    coreG.addColorStop(0, rgba1(0.38 + bass * 0.28));
+    coreG.addColorStop(0.5, rgba2(0.18 + mid * 0.16));
+    coreG.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = coreG; ctx.beginPath(); ctx.arc(cx, cy, radBase * 1.35, 0, Math.PI * 2); ctx.fill();
+
+    var pts3D = [];
+    for (var n = 0; n < 96; n++) {
+      var phi = Math.acos(1 - 2 * ((n + 0.5) / 96));
+      var theta = Math.PI * (1 + Math.sqrt(5)) * n;
+      var sp = sSpec[n % 48] || 0;
+      var rPt = radBase * (0.78 + sp * 0.55);
+      var x0 = rPt * Math.sin(phi) * Math.cos(theta);
+      var y0 = rPt * Math.cos(phi);
+      var z0 = rPt * Math.sin(phi) * Math.sin(theta);
+
+      var x1 = x0 * cosY - z0 * sinY;
+      var z1 = z0 * cosY + x0 * sinY;
+      var y2 = y0 * cosX - z1 * sinX;
+      var z2 = z1 * cosX + y0 * sinX;
+      var persp = 460 / (460 + z2);
+      pts3D.push({ x: cx + x1 * persp, y: cy + y2 * persp, z: z2, p: persp, sp: sp, idx: n });
+    }
+
+    for (var a1 = 0; a1 < pts3D.length; a1++) {
+      var pA = pts3D[a1];
+      for (var a2 = a1 + 1; a2 < pts3D.length; a2++) {
+        var pB = pts3D[a2];
+        var dAB = Math.hypot(pA.x - pB.x, pA.y - pB.y);
+        if (dAB < 54) {
+          ctx.strokeStyle = (a1 % 2 === 0) ? rgba1((1 - dAB / 54) * 0.34) : rgba2((1 - dAB / 54) * 0.34);
+          ctx.lineWidth = 0.9;
+          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = pA.idx % 3 === 0 ? "rgba(255,255,255,0.95)" : (pA.idx % 2 === 0 ? rgba1(0.9) : rgba2(0.9));
+      ctx.beginPath(); ctx.arc(pA.x, pA.y, Math.max(1.2, (2.2 + pA.sp * 3.8) * pA.p), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  } else if (modeVisu === "dna") {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var spanW = W * 0.74, startX = W * 0.13, ampH = H * (0.22 + bass * 0.12);
+    for (var d = 0; d < 48; d++) {
+      var tD = d / 47;
+      var xD = startX + tD * spanW;
+      var phase = tD * Math.PI * 3.2 - now * 2.6;
+      var spD = sSpec[d] || 0;
+      var rAmp = ampH * (0.75 + spD * 0.85);
+      var y1 = cy + Math.sin(phase) * rAmp;
+      var y2 = cy - Math.sin(phase) * rAmp;
+      var z1 = Math.cos(phase);
+
+      var gradBar = ctx.createLinearGradient(xD, y1, xD, y2);
+      gradBar.addColorStop(0, rgba1(0.28 + spD * 0.55));
+      gradBar.addColorStop(0.5, "rgba(255,255,255," + (0.15 + spD * 0.5) + ")");
+      gradBar.addColorStop(1, rgba2(0.28 + spD * 0.55));
+      ctx.strokeStyle = gradBar;
+      ctx.lineWidth = 1.4 + spD * 2.4;
+      ctx.beginPath(); ctx.moveTo(xD, y1); ctx.lineTo(xD, y2); ctx.stroke();
+
+      ctx.fillStyle = rgba1(0.95);
+      ctx.beginPath(); ctx.arc(xD, y1, Math.max(2, (3.4 + spD * 4.5) * (1 + z1 * 0.28)), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rgba2(0.95);
+      ctx.beginPath(); ctx.arc(xD, y2, Math.max(2, (3.4 + spD * 4.5) * (1 - z1 * 0.28)), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  } else if (modeVisu === "prism") {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.globalCompositeOperation = "lighter";
+    var maxR = Math.min(W, H) * 0.36;
+    for (var ring = 0; ring < 6; ring++) {
+      var rr = ring / 5;
+      var sides = 6 + (ring % 2) * 2;
+      var rPoly = maxR * (0.28 + rr * 0.72) + (sSpec[ring * 6] || 0) * 48 + bass * 26;
+      ctx.save();
+      ctx.rotate(now * (ring % 2 === 0 ? 0.35 : -0.28) + rr * 0.8);
+      ctx.strokeStyle = ring % 2 === 0 ? rgba1(0.75 - rr * 0.35) : rgba2(0.75 - rr * 0.35);
+      ctx.lineWidth = 2.4 - rr * 0.8 + high * 1.6;
+      ctx.beginPath();
+      for (var v = 0; v <= sides; v++) {
+        var angV = (v / sides) * Math.PI * 2;
+        var spV = 1 + (sSpec[(v * 5 + ring * 3) % 48] || 0) * 0.26;
+        var vx = Math.cos(angV) * rPoly * spV;
+        var vy = Math.sin(angV) * rPoly * spV;
+        if (v === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+    var pCore = ctx.createRadialGradient(0, 0, 2, 0, 0, maxR * 0.55);
+    pCore.addColorStop(0, "rgba(255,255,255," + (0.45 + bass * 0.4) + ")");
+    pCore.addColorStop(0.45, rgba1(0.28));
+    pCore.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = pCore; ctx.beginPath(); ctx.arc(0, 0, maxR * 0.55, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   } else {
     var bw = (W * 0.76) / 48, sx0 = W * 0.075;
     for (var b = 0; b < 48; b++) {
