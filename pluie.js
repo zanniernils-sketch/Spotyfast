@@ -63,5 +63,6 @@
     }
   }
 
-  setInterval(dessinerPluie, 1000 / 120);
+  function _loopPluie(){ dessinerPluie(); requestAnimationFrame(_loopPluie); } requestAnimationFrame(_loopPluie);
 })();
+

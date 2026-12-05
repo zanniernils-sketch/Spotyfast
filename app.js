@@ -1,4 +1,4 @@
-var _seekDrag = false;
+﻿var _seekDrag = false;
 window.addEventListener("pointerup", function() { _seekDrag = false; });
 setTimeout(function() {
   var skEl = document.getElementById("seek");
@@ -7,7 +7,7 @@ setTimeout(function() {
     skEl.addEventListener("input", function() { document.getElementById("time-cur").innerText = fmt(this.value); });
   }
 }, 300);
-﻿setTimeout(function() {
+ï»¿setTimeout(function() {
   var s = document.getElementById("splash");
   if (s) { s.style.opacity = "0"; setTimeout(function() { s.remove(); }, 600); }
 }, 900);
@@ -78,7 +78,7 @@ function majBoutonFavActuel() {
   if (!pisteActuelleObj) { b.style.display = "none"; return; }
   b.style.display = "inline-block";
   var on = !!favSet[pisteActuelleObj.cle];
-  b.innerText = on ? "★" : "☆";
+  b.innerText = on ? "â˜…" : "â˜†";
   b.style.color = on ? "#fbbf24" : "#f8fafc";
 }
 
@@ -92,16 +92,16 @@ function changerSource(src, el) {
   var inp = document.getElementById("search"), msg = document.getElementById("stream-msg");
   msg.style.display = "none";
   if (src === "local") {
-    inp.placeholder = "🔍 Filtrer les morceaux locaux...";
-    document.getElementById("track-count").innerText = "BIBLIOTHÈQUE • " + pistes.length + " TITRES";
+    inp.placeholder = "ðŸ” Filtrer les morceaux locaux...";
+    document.getElementById("track-count").innerText = "BIBLIOTHÃˆQUE â€¢ " + pistes.length + " TITRES";
     afficherListe(dernierIdx);
   } else if (src === "stream") {
-    inp.placeholder = "🌐 Rechercher une musique...";
-    document.getElementById("track-count").innerText = "STREAMING • " + pistesStream.length + " RÉSULTATS";
+    inp.placeholder = "ðŸŒ Rechercher une musique...";
+    document.getElementById("track-count").innerText = "STREAMING â€¢ " + pistesStream.length + " RÃ‰SULTATS";
     afficherListeStream();
   } else {
-    inp.placeholder = "🔍 Filtrer mes favoris...";
-    document.getElementById("track-count").innerText = "FAVORIS • " + pistesFav.length + " TITRES";
+    inp.placeholder = "ðŸ” Filtrer mes favoris...";
+    document.getElementById("track-count").innerText = "FAVORIS â€¢ " + pistesFav.length + " TITRES";
     afficherListeFav();
   }
 }
@@ -120,8 +120,8 @@ function lancerRechercheStream() {
   pywebview.api.rechercher_stream(q).then(function(res) {
     pistesStream = (res && res.ok) ? (res.pistes || []) : [];
     msg.style.display = pistesStream.length === 0 ? "block" : "none";
-    if (pistesStream.length === 0) msg.innerText = (res && res.erreur) ? res.erreur : "Aucun résultat.";
-    document.getElementById("track-count").innerText = "STREAMING • " + pistesStream.length + " RÉSULTATS";
+    if (pistesStream.length === 0) msg.innerText = (res && res.erreur) ? res.erreur : "Aucun rÃ©sultat.";
+    document.getElementById("track-count").innerText = "STREAMING â€¢ " + pistesStream.length + " RÃ‰SULTATS";
     afficherListeStream();
   });
 }
@@ -131,10 +131,10 @@ function creerLigne(nom, badge, actif, objFav, onPlay) {
   btn.className = "track" + (actif ? " active" : "");
   var on = !!favSet[objFav.cle];
   btn.innerHTML = "<span style='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px;'>"
-    + (actif ? "◈  " : "•  ") + nom + "</span>"
+    + (actif ? "â—ˆ  " : "â€¢  ") + nom + "</span>"
     + "<span style='display:flex;align-items:center;gap:8px;flex-shrink:0;'>"
     + "<span class='fav-star' style='font-size:15px;color:" + (on ? "#fbbf24" : "rgba(255,255,255,0.45)") + ";'>"
-    + (on ? "★" : "☆") + "</span>"
+    + (on ? "â˜…" : "â˜†") + "</span>"
     + "<span style='font-size:10px;opacity:0.75;font-weight:700;color:#38bdf8'>" + badge + "</span></span>";
   btn.querySelector(".fav-star").onclick = function(ev) { basculerFavori(ev, objFav); };
   btn.onclick = onPlay;
@@ -171,7 +171,7 @@ function afficherListeStream() {
 
 function afficherListeFav() {
   if (sourceAudio !== "fav") return;
-  document.getElementById("track-count").innerText = "FAVORIS • " + pistesFav.length + " TITRES";
+  document.getElementById("track-count").innerText = "FAVORIS â€¢ " + pistesFav.length + " TITRES";
   var box = document.getElementById("playlist");
   box.innerHTML = "";
   pistesFav.filter(function(f) { return f.nom.toLowerCase().includes(filtre); }).forEach(function(f) {
@@ -195,7 +195,7 @@ function chargerListe() {
   pywebview.api.scanner_musiques().then(function(res) {
     pistes = res || [];
     if (sourceAudio === "local") {
-      document.getElementById("track-count").innerText = "BIBLIOTHÈQUE • " + pistes.length + " TITRES";
+      document.getElementById("track-count").innerText = "BIBLIOTHÃˆQUE â€¢ " + pistes.length + " TITRES";
       afficherListe(dernierIdx);
     }
   });
@@ -217,8 +217,8 @@ function boucleEtat() {
     pywebview.api.etat().then(function(st) {
       _etatEnCours = false;
       if (!st) return;
-      document.getElementById("track-title").innerText = st.nom || "Sélectionnez un morceau";
-      document.getElementById("btn-play").innerText = st.en_lecture ? "❚❚" : "▶";
+      document.getElementById("track-title").innerText = st.nom || "SÃ©lectionnez un morceau";
+      document.getElementById("btn-play").innerText = st.en_lecture ? "âšâš" : "â–¶";
 document.getElementById("btn-loop").classList.toggle("active", !!st.boucle);
 document.getElementById("btn-shuf").classList.toggle("active", !!st.aleatoire);
 var sk = document.getElementById("seek");
@@ -344,5 +344,6 @@ ctx.fillRect(sx0 + b * bw, cy + 90 - bh, bw - 3, bh);
 }
 window.addEventListener("pywebviewready", function() { chargerListe(); boucleEtat(); });
 setTimeout(function() { if (window.pywebview) { chargerListe(); boucleEtat(); } }, 500);
-setInterval(function() { if (window.animer) window.animer(); }, 1000 / 120);
+function _loopBH(){ if(window.animer) window.animer(); requestAnimationFrame(_loopBH); } requestAnimationFrame(_loopBH);
+
 
