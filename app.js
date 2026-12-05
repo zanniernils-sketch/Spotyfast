@@ -197,7 +197,7 @@ function afficherListeStream() {
   box.innerHTML = "";
   pistesStream.forEach(function(p, idx) {
     var obj = { cle: "stream:" + p.id, type: "stream", id: p.id, url: p.url || p.id, nom: p.nom, duree: p.duree };
-    box.appendChild(creerLigne(p.nom, fmt(p.duree), p.id === streamActifId, obj, function() {
+    box.appendChild(creerLigne(p.nom, (p.source ? p.source + ' • ' : '') + fmt(p.duree), p.id === streamActifId, obj, function() {
       streamActifId = p.id; pisteActuelleObj = obj; majBoutonFavActuel(); afficherListeStream();
       setChargement(true); document.getElementById("track-title").innerText = "Chargement du flux...";
       pywebview.api.definir_file_stream(pistesStream, idx);

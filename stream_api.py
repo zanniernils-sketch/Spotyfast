@@ -1,59 +1,83 @@
-﻿import os, time, json, glob, tempfile, subprocess
+﻿import json, urllib.request, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+import yt_dlp
 
-class ClientStreamingAudius:
-    def __init__(self):
-        self.dossier_tmp = tempfile.gettempdir()
-        self._urls_pistes = {}
-        self._proc = None
+def _req_json(url, timeout=5):
+    req = urllib.request.Request(url, headers={"User-Agent": "spotiFAST/2.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8", errors="ignore"))
 
-    def rechercher(self, requete: str, limite: int = 12):
-        q = (requete or "").strip()
-        if not q: return {"ok": True, "pistes": []}
-        lim = min(15, max(1, int(limite)))
-        self._urls_pistes.clear()
-        cmd = ["python", "-m", "yt_dlp", f"ytsearch{lim}:{q}", "--dump-single-json", "--flat-playlist", "--no-warnings", "--ignore-errors"]
-        try:
-            res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="ignore", creationflags=0x08000000, timeout=15)
-            brut = (res.stdout or "").strip()
-            if not brut: return {"ok": False, "erreur": "Aucun résultat trouvé.", "pistes": []}
-            data = json.loads(brut)
-            pistes = []
-            for idx, it in enumerate((data.get("entries") or [])[:lim]):
-                if not it: continue
-                vid = it.get("id") or str(idx)
-                url_v = it.get("url") or f"https://youtube.com{vid}"
-                if not str(url_v).startswith("http"): url_v = f"https://youtube.com{vid}"
-                titre = it.get("title") or "Titre inconnu"
-                chaine = it.get("uploader") or it.get("channel") or ""
-                nom_affiche = f"{chaine} - {titre}" if (chaine and chaine.lower() not in titre.lower()) else titre
-                uid = f"yt_{vid}"
-                self._urls_pistes[uid] = url_v
-                pistes.append({"id": uid, "url": url_v, "nom": nom_affiche, "duree": int(it.get("duration") or 0)})
-            return {"ok": True, "pistes": pistes}
-        except Exception as e:
-            return {"ok": False, "erreur": f"Erreur : {e}", "pistes": []}
-    def preparer_flux(self, id_ou_url: str):
-        u = id_ou_url if str(id_ou_url).startswith("http") else self._urls_pistes.get(id_ou_url)
-        return self.preparer_flux_url(u)
+def _chercher_ytdlp(prefixe, source_tag, requete, limite):
+    opts = {"quiet": True, "no_warnings": True, "extract_flat": True, "skip_download": True}
+    res = []
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(f"{prefixe}{limite}:{requete}", download=False)
+            for e in (info.get("entries") or []):
+                if not e: continue
+                vid = e.get("id") or ""
+                url = e.get("url") or e.get("webpage_url") or (f"https://youtube.com{vid}" if prefixe == "ytsearch" else "")
+                if not url: continue
+                res.append({"id": f"{source_tag}_{vid}", "url": url, "nom": e.get("title") or "Sans titre", "duree": int(e.get("duration") or 0), "source": source_tag})
+    except Exception:
+        pass
+    return res
 
-    def preparer_flux_url(self, url_stream: str):
-        self.liberer_tampon()
-        if not url_stream: return None
-        base = os.path.join(self.dossier_tmp, f"spotifast_buf_{int(time.time() * 1000)}")
-        cmd = ["python", "-m", "yt_dlp", "-f", "bestaudio[ext=m4a]/bestaudio[ext=mp3]/bestaudio", "--no-playlist", "--no-warnings", "--max-filesize", "25M", "-o", base + ".%(ext)s", url_stream]
-        try:
-            self._proc = subprocess.Popen(cmd, creationflags=0x08000000)
-            self._proc.wait(timeout=25)
-            fichiers = glob.glob(base + ".*")
-            return fichiers[0] if fichiers and os.path.getsize(fichiers[0]) > 2048 else None
-        except Exception:
-            self.liberer_tampon()
-            return None
+def _chercher_audius(requete, limite=15):
+    res = []
+    try:
+        q = urllib.parse.quote(requete)
+        data = _req_json(f"https://audius.co{q}&app_name=spotiFAST")
+        for t in (data.get("data") or [])[:limite]:
+            tid = t.get("id")
+            if not tid: continue
+            artiste = (t.get("user") or {}).get("name") or ""
+            titre = f"{artiste} - {t.get('title')}" if artiste else (t.get("title") or "Sans titre")
+            res.append({"id": f"AUDIUS_{tid}", "url": f"https://audius.co{tid}/stream?app_name=spotiFAST", "nom": titre, "duree": int(t.get("duration") or 0), "source": "AUDIUS"})
+    except Exception:
+        pass
+    return res
 
-    def liberer_tampon(self):
-        try:
-            if self._proc and self._proc.poll() is None: self._proc.kill()
-        except Exception: pass
-        for ancien in glob.glob(os.path.join(self.dossier_tmp, "spotifast_buf_*.*")):
-            try: os.remove(ancien)
-            except Exception: pass
+def _chercher_deezer(requete, limite=15):
+    res = []
+    try:
+        q = urllib.parse.quote(requete)
+        data = _req_json(f"https://deezer.com{q}&limit={limite}")
+        for t in (data.get("data") or []):
+            did = t.get("id")
+            artiste = (t.get("artist") or {}).get("name") or ""
+            titre = f"{artiste} - {t.get('title')}" if artiste else (t.get("title") or "")
+            if not titre: continue
+            res.append({"id": f"DZ_{did}", "url": f"ytsearch1:{titre} audio", "nom": titre, "duree": int(t.get("duration") or 0), "source": "DZ"})
+    except Exception:
+        pass
+    return res
+
+def rechercher_stream(requete):
+    q = (requete or "").strip()
+    if not q: return {"ok": True, "pistes": []}
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        f_yt = ex.submit(_chercher_ytdlp, "ytsearch", "YT", q, 25)
+        f_sc = ex.submit(_chercher_ytdlp, "scsearch", "SC", q, 20)
+        f_au = ex.submit(_chercher_audius, q, 15)
+        f_dz = ex.submit(_chercher_deezer, q, 15)
+        listes = [f_yt.result(), f_sc.result(), f_au.result(), f_dz.result()]
+    pistes, vus = [], set()
+    for i in range(max((len(l) for l in listes), default=0)):
+        for l in listes:
+            if i < len(l):
+                cle = l[i]["nom"].lower().strip()
+                if cle not in vus:
+                    vus.add(cle)
+                    pistes.append(l[i])
+    return {"ok": True, "pistes": pistes, "erreur": "" if pistes else "Aucun résultat trouvé."}
+
+def extraire_flux_audio(url_ou_id):
+    if url_ou_id.startswith("http") and "/stream?app_name=" in url_ou_id:
+        return url_ou_id, None
+    cible = url_ou_id if (url_ou_id.startswith("http") or url_ou_id.startswith("ytsearch")) else f"https://youtube.com{url_ou_id}"
+    opts = {"format": "bestaudio/best", "quiet": True, "no_warnings": True, "noplaylist": True}
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(cible, download=False)
+        if "entries" in info and info["entries"]: info = info["entries"][0]
+        return info["url"], info.get("title")
