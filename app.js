@@ -239,7 +239,7 @@ afficherListe(dernierIdx);
 };
 var _etatEnCours = false;
 function boucleEtat() {
-if (!_etatEnCours && window.pywebview && pywebview.api && pywebview.api.etat) {
+if (!window._appEnArrierePlan && !_etatEnCours && window.pywebview && pywebview.api && pywebview.api.etat) {
 _etatEnCours = true;
 pywebview.api.etat().then(function(st) {
 _etatEnCours = false;
@@ -257,9 +257,9 @@ if (st.spectre && st.spectre.length) spec = st.spectre;
 if (st.idx !== dernierIdx) { dernierIdx = st.idx; if (sourceAudio === "local") afficherListe(dernierIdx); }
 }).catch(function() { _etatEnCours = false; });
 }
-setTimeout(boucleEtat, 45);
+setTimeout(boucleEtat, window._appEnArrierePlan ? 650 : 45);
 }
 window.addEventListener("pywebviewready", function() { chargerListe(); boucleEtat(); });
 setTimeout(function() { if (window.pywebview) { chargerListe(); boucleEtat(); } }, 500);
-function _loopBH() { if (window.animer) window.animer(); requestAnimationFrame(_loopBH); }
+function _loopBH() { if (!window._appEnArrierePlan && window.animer) window.animer(); requestAnimationFrame(_loopBH); }
 requestAnimationFrame(_loopBH);

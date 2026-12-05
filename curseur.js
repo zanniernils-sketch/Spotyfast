@@ -242,7 +242,7 @@
   }
 
   function _loopEau() {
-    animerEau();
+    if (!window._appEnArrierePlan) animerEau();
     requestAnimationFrame(_loopEau);
   }
   requestAnimationFrame(_loopEau);

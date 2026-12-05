@@ -1,3 +1,4 @@
+import gc
 ﻿import os, time, tempfile, wave, subprocess, glob, threading
 import numpy as np
 import pygame

@@ -95,7 +95,7 @@
   }
 
   function _loopPluie() {
-    dessinerPluie();
+    if (!window._appEnArrierePlan) dessinerPluie();
     requestAnimationFrame(_loopPluie);
   }
   requestAnimationFrame(_loopPluie);

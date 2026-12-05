@@ -255,6 +255,24 @@ document.addEventListener("DOMContentLoaded", function() {
   });
 });
 </script>
+<script>
+window._appEnArrierePlan = false;
+function _majEtatVisibilite() {
+  var cache = document.hidden || !document.hasFocus();
+  if (cache === window._appEnArrierePlan) return;
+  window._appEnArrierePlan = cache;
+  if (cache) {
+    // Reduire les canvas a 1x1 px en arriere-plan pour liberer immediatement plusieurs dizaines de Mo de RAM GPU/CPU
+    ["visu-canvas", "rain-canvas", "water-refraction-canvas"].forEach(function(id) {
+      var c = document.getElementById(id);
+      if (c) { c.width = 1; c.height = 1; }
+    });
+  }
+}
+document.addEventListener("visibilitychange", _majEtatVisibilite);
+window.addEventListener("blur", _majEtatVisibilite);
+window.addEventListener("focus", _majEtatVisibilite);
+</script>
 </body>
 </html>
 
