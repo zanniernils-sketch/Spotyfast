@@ -261,8 +261,7 @@ setTimeout(boucleEtat, window._appEnArrierePlan ? 650 : 45);
 }
 window.addEventListener("pywebviewready", function() { chargerListe(); boucleEtat(); });
 setTimeout(function() { if (window.pywebview) { chargerListe(); boucleEtat(); } }, 500);
-function _loopBH() { if (!window._appEnArrierePlan && window.animer) window.animer(); requestAnimationFrame(_loopBH); }
-requestAnimationFrame(_loopBH);
+setInterval(function() { if (!window._appEnArrierePlan && window.animer) window.animer(); }, 1000 / 80);
 
 
 function _majCouleurRails() {

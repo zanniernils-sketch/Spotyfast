@@ -1,4 +1,4 @@
-﻿(function() {
+(function() {
   var gouttes = Array.from({ length: 165 }, function() {
     return {
       x: Math.random(),
@@ -94,10 +94,6 @@
     }
   }
 
-  function _loopPluie() {
-    if (!window._appEnArrierePlan) dessinerPluie();
-    requestAnimationFrame(_loopPluie);
-  }
-  requestAnimationFrame(_loopPluie);
+  setInterval(function() { if (!window._appEnArrierePlan) dessinerPluie(); }, 1000 / 80);
 })();
 

@@ -242,9 +242,5 @@
     ctx.restore();
   }
 
-  function _loopEau() {
-    if (!window._appEnArrierePlan) animerEau();
-    requestAnimationFrame(_loopEau);
-  }
-  requestAnimationFrame(_loopEau);
+  setInterval(function() { if (!window._appEnArrierePlan) animerEau(); }, 1000 / 80);
 })();
