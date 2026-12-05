@@ -126,6 +126,7 @@ window.animer = function() {
   } else if (modeVisu === "nebula") {
     var dxN = gActif ? Math.max(-1, Math.min(1, (sMouseX - cx) / (W * 0.5))) : 0;
     var dyN = gActif ? Math.max(-1, Math.min(1, (sMouseY - cy) / (H * 0.5))) : 0;
+    var nx = cx + dxN * 52, ny = cy + dyN * 36;
     var radBase = Math.min(W, H) * 0.285 + bass * 34;
     var rotY = now * 0.26 + dxN * 1.75;
     var rotX = Math.sin(now * 0.17) * 0.36 + dyN * 1.30;
@@ -139,13 +140,13 @@ window.animer = function() {
     ctx.save();
 
     // 1. Halo cosmique profond multicouche
-    var deepBg = ctx.createRadialGradient(cx, cy, radBase * 0.08, cx, cy, radBase * 1.75);
+    var deepBg = ctx.createRadialGradient(nx, ny, radBase * 0.08, cx, cy, radBase * 1.75);
     deepBg.addColorStop(0, rgba1(0.18 + bass * 0.12));
     deepBg.addColorStop(0.42, rgba2(0.15 + mid * 0.11));
     deepBg.addColorStop(0.78, rgba1(0.05));
     deepBg.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = deepBg;
-    ctx.beginPath(); ctx.arc(cx, cy, radBase * 1.75, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(nx, ny, radBase * 1.75, 0, Math.PI * 2); ctx.fill();
 
     ctx.globalCompositeOperation = "lighter";
 
@@ -232,15 +233,15 @@ window.animer = function() {
 
     // 5. Coeur de pulsar cisele + double flare anamorphique croise
     var coreR = radBase * (0.26 + bass * 0.14);
-    var coreG = ctx.createRadialGradient(cx, cy, 1, cx, cy, coreR);
+    var coreG = ctx.createRadialGradient(nx, ny, 1, cx, cy, coreR);
     coreG.addColorStop(0, "rgba(255, 255, 255, 0.90)");
     coreG.addColorStop(0.22, rgba1(0.48 + bass * 0.25));
     coreG.addColorStop(0.65, rgba2(0.16));
     coreG.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = coreG; ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = coreG; ctx.beginPath(); ctx.arc(nx, ny, coreR, 0, Math.PI * 2); ctx.fill();
 
     var flareW = radBase * (1.65 + bass * 0.90);
-    var anamG = ctx.createLinearGradient(cx - flareW, cy, cx + flareW, cy);
+    var anamG = ctx.createLinearGradient(nx - flareW, ny, nx + flareW, ny);
     anamG.addColorStop(0, "rgba(0,0,0,0)");
     anamG.addColorStop(0.35, rgba1(0.20 + high * 0.22));
     anamG.addColorStop(0.50, "rgba(255, 255, 255, " + (0.60 + bass * 0.35) + ")");
@@ -248,7 +249,7 @@ window.animer = function() {
     anamG.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = anamG;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, flareW, 1.3 + bass * 1.8, dxN * 0.12, 0, Math.PI * 2);
+    ctx.ellipse(nx, ny, flareW, 1.3 + bass * 1.8, dxN * 0.12, 0, Math.PI * 2);
     ctx.fill();
 
     // 6. Ondes de choc fines sur les kicks
@@ -259,7 +260,7 @@ window.animer = function() {
       if (ow.a < 0.03) { ondes.splice(w, 1); continue; }
       ctx.strokeStyle = rgba1(ow.a * 0.45);
       ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(cx, cy, ow.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(nx, ny, ow.r, 0, Math.PI * 2); ctx.stroke();
     }
 
     // 7. Amas de 360 etoiles et poussieres stellaires spirales en 3D (Z-Sorted)
@@ -295,7 +296,7 @@ window.animer = function() {
       var y2 = y0 * cosX - z1 * sinX;
       var z2 = z1 * cosX + y0 * sinX;
       var persp = 520 / (520 + z2);
-      pts3D.push({ x: cx + x1 * persp, y: cy + y2 * persp, z: z2, p: persp, sp: sp, idx: n });
+      pts3D.push({ x: nx + x1 * persp, y: ny + y2 * persp, z: z2, p: persp, sp: sp, idx: n });
     }
 
     pts3D.sort(function(a, b) { return b.z - a.z; });
