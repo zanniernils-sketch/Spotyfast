@@ -189,8 +189,7 @@ function afficherListe(actifIdx) {
       setChargement(true);
       document.getElementById("track-title").innerText = "Préparation : " + p.nom;
       if (window.pywebview && pywebview.api) {
-        if (pywebview.api.jouer) pywebview.api.jouer(p.idx);
-        else if (pywebview.api.jouer_par_nom) pywebview.api.jouer_par_nom(p.nom);
+        pywebview.api.jouer_par_nom(p.nom);
       }
     }));
   });
@@ -249,7 +248,7 @@ _etatEnCours = true;
 pywebview.api.etat().then(function(st) {
 _etatEnCours = false;
 if (!st) return;
-var titreTxt = st.nom || "Sélectionnez un morceau"; if (st.en_lecture && st.nom && !st.nom.startsWith("Chargement") && !st.nom.startsWith("Préparation")) { setChargement(false); } if (!document.getElementById("track-title").innerText.startsWith("Préparation") || st.en_lecture) { document.getElementById("track-title").innerText = titreTxt; }
+var titreTxt = st.nom || "Sélectionnez un morceau"; if (st.en_lecture || st.pos > 0.1) setChargement(false); if (st.en_lecture && st.nom && !st.nom.startsWith("Chargement") && !st.nom.startsWith("Préparation")) { setChargement(false); } if (!document.getElementById("track-title").innerText.startsWith("Préparation") || st.en_lecture) { document.getElementById("track-title").innerText = titreTxt; }
 document.getElementById("btn-play").innerHTML = st.en_lecture ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"></rect><rect x="14" y="4" width="4" height="16" rx="1.5"></rect></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
 document.getElementById("btn-loop").classList.toggle("active", !!st.boucle);
 document.getElementById("btn-shuf").classList.toggle("active", !!st.aleatoire);
