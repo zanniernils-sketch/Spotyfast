@@ -1,3 +1,7 @@
+function setChargement(actif) {
+  var st = document.getElementById("loading-star");
+  if (st) st.style.display = actif ? "inline-block" : "none";
+}
 ﻿var _seekDrag = false;
 window.addEventListener("pointerup", function() { _seekDrag = false; });
 setTimeout(function() {
@@ -162,7 +166,7 @@ function afficherListe(actifIdx) {
     var obj = { cle: "local:" + p.nom, type: "local", idx: p.idx, nom: p.nom, ext: p.ext };
     box.appendChild(creerLigne(p.nom, p.ext, p.idx === actifIdx, obj, function() {
       streamActifId = ""; pisteActuelleObj = obj; majBoutonFavActuel();
-      pywebview.api.jouer_par_nom(p.nom);
+      setChargement(true); document.getElementById("track-title").innerText = "Préparation : " + p.nom; pywebview.api.jouer_par_nom(p.nom);
     }));
   });
 }
@@ -175,7 +179,7 @@ function afficherListeStream() {
     var obj = { cle: "stream:" + p.id, type: "stream", id: p.id, url: p.url || p.id, nom: p.nom, duree: p.duree };
     box.appendChild(creerLigne(p.nom, fmt(p.duree), p.id === streamActifId, obj, function() {
       streamActifId = p.id; pisteActuelleObj = obj; majBoutonFavActuel(); afficherListeStream();
-      document.getElementById("track-title").innerText = "Chargement du flux...";
+      setChargement(true); document.getElementById("track-title").innerText = "Chargement du flux...";
       pywebview.api.definir_file_stream(pistesStream, idx);
       pywebview.api.jouer_stream(p.url || p.id, p.nom);
     }));
@@ -191,10 +195,10 @@ function afficherListeFav() {
     var idx = pistesFav.indexOf(f);
     box.appendChild(creerLigne(f.nom, f.type === "stream" ? fmt(f.duree) : (f.ext || "LOCAL"), pisteActuelleObj && pisteActuelleObj.cle === f.cle, f, function() {
       pisteActuelleObj = f; majBoutonFavActuel(); afficherListeFav();
-      if (f.type === "local") { streamActifId = ""; pywebview.api.jouer_par_nom(f.nom); }
+      if (f.type === "local") { streamActifId = ""; setChargement(true); document.getElementById("track-title").innerText = "Préparation : " + f.nom; pywebview.api.jouer_par_nom(f.nom); }
       else {
         streamActifId = f.id;
-        document.getElementById("track-title").innerText = "Chargement du flux...";
+        setChargement(true); document.getElementById("track-title").innerText = "Chargement du flux...";
         pywebview.api.definir_file_stream(pistesFav, idx);
         pywebview.api.jouer_stream(f.url || f.id, f.nom);
       }
@@ -220,7 +224,7 @@ _etatEnCours = true;
 pywebview.api.etat().then(function(st) {
 _etatEnCours = false;
 if (!st) return;
-document.getElementById("track-title").innerText = st.nom || "Sélectionnez un morceau";
+var titreTxt = st.nom || "Sélectionnez un morceau"; if (st.en_lecture || (st.duree && st.duree > 0 && !titreTxt.startsWith("Chargement"))) { setChargement(false); } if (!document.getElementById("track-title").innerText.startsWith("Préparation") || st.en_lecture) { document.getElementById("track-title").innerText = titreTxt; }
 document.getElementById("btn-play").innerText = st.en_lecture ? "❚❚" : "▶";
 document.getElementById("btn-loop").classList.toggle("active", !!st.boucle);
 document.getElementById("btn-shuf").classList.toggle("active", !!st.aleatoire);
