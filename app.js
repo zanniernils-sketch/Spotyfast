@@ -186,7 +186,12 @@ function afficherListe(actifIdx) {
     var obj = { cle: "local:" + p.nom, type: "local", idx: p.idx, nom: p.nom, ext: p.ext };
     box.appendChild(creerLigne(p.nom, p.ext, p.idx === actifIdx, obj, function() {
       streamActifId = ""; pisteActuelleObj = obj; majBoutonFavActuel();
-      setChargement(true); document.getElementById("track-title").innerText = "Préparation : " + p.nom; pywebview.api.jouer_par_nom(p.nom);
+      setChargement(true);
+      document.getElementById("track-title").innerText = "Préparation : " + p.nom;
+      if (window.pywebview && pywebview.api) {
+        if (pywebview.api.jouer) pywebview.api.jouer(p.idx);
+        else if (pywebview.api.jouer_par_nom) pywebview.api.jouer_par_nom(p.nom);
+      }
     }));
   });
 }
@@ -215,7 +220,7 @@ function afficherListeFav() {
     var idx = pistesFav.indexOf(f);
     box.appendChild(creerLigne(f.nom, f.type === "stream" ? fmt(f.duree) : (f.ext || "LOCAL"), pisteActuelleObj && pisteActuelleObj.cle === f.cle, f, function() {
       pisteActuelleObj = f; majBoutonFavActuel(); afficherListeFav();
-      if (f.type === "local") { streamActifId = ""; setChargement(true); document.getElementById("track-title").innerText = "Préparation : " + f.nom; pywebview.api.jouer_par_nom(f.nom); }
+      if (f.type === "local") { streamActifId = ""; setChargement(true); document.getElementById("track-title").innerText = "Préparation : " + f.nom; if(pywebview.api.jouer && f.idx !== undefined) pywebview.api.jouer(f.idx); else pywebview.api.jouer_par_nom(f.nom); }
       else {
         streamActifId = f.id;
         setChargement(true); document.getElementById("track-title").innerText = "Chargement du flux...";
