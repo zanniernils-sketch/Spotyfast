@@ -126,77 +126,128 @@ window.animer = function() {
   } else if (modeVisu === "nebula") {
     var dxN = gActif ? Math.max(-1, Math.min(1, (sMouseX - cx) / (W * 0.5))) : 0;
     var dyN = gActif ? Math.max(-1, Math.min(1, (sMouseY - cy) / (H * 0.5))) : 0;
-    var radBase = Math.min(W, H) * 0.25 + bass * 38;
-    var rotY = now * 0.38 + dxN * 1.65;
-    var rotX = Math.sin(now * 0.22) * 0.38 + dyN * 1.25;
+    var radBase = Math.min(W, H) * 0.255 + bass * 38;
+    var rotY = now * 0.42 + dxN * 1.85;
+    var rotX = Math.sin(now * 0.24) * 0.42 + dyN * 1.35;
     var cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX);
 
-    if (bass > 0.52 && bass - lastB > 0.08 && ondes.length < 4) {
-      ondes.push({ r: radBase * 0.35, a: 0.85 });
+    if (bass > 0.50 && bass - lastB > 0.08 && ondes.length < 5) {
+      ondes.push({ r: radBase * 0.28, a: 0.90 });
     }
     lastB = bass;
 
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
 
-    // 1. Nuages de gaz nebulaires volumetriques en rotation lente
-    for (var cl = 0; cl < 5; cl++) {
-      var angCl = now * (cl % 2 === 0 ? 0.18 : -0.14) + cl * 1.25;
-      var distCl = radBase * (0.35 + (cl % 3) * 0.22);
-      var clX = cx + Math.cos(angCl) * distCl * 1.25;
-      var clY = cy + Math.sin(angCl) * distCl * 0.75;
-      var clR = radBase * (0.75 + mid * 0.35);
+    // 1. Rayons crepusculaires volumetriques (God Rays depuis le coeur)
+    var nbRays = 12;
+    for (var rIdx = 0; rIdx < nbRays; rIdx++) {
+      var rAng = (rIdx / nbRays) * Math.PI * 2 + now * 0.15 + dxN * 0.4;
+      var spRay = sSpec[(rIdx * 4) % 48] || 0;
+      var rLen = radBase * (1.25 + spRay * 0.95 + bass * 0.45);
+      var rayGrad = ctx.createLinearGradient(cx, cy, cx + Math.cos(rAng) * rLen, cy + Math.sin(rAng) * rLen);
+      rayGrad.addColorStop(0, rIdx % 2 === 0 ? rgba1(0.22 + bass * 0.22) : rgba2(0.20 + mid * 0.20));
+      rayGrad.addColorStop(0.55, rgba2(0.06 + spRay * 0.10));
+      rayGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = rayGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(rAng - 0.08) * rLen, cy + Math.sin(rAng - 0.08) * rLen);
+      ctx.lineTo(cx + Math.cos(rAng + 0.08) * rLen, cy + Math.sin(rAng + 0.08) * rLen);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 2. Nuages de gaz nebulaires volumetriques multicouches
+    for (var cl = 0; cl < 7; cl++) {
+      var angCl = now * (cl % 2 === 0 ? 0.20 : -0.15) + cl * 0.9;
+      var distCl = radBase * (0.28 + (cl % 4) * 0.20);
+      var clX = cx + Math.cos(angCl) * distCl * 1.3;
+      var clY = cy + Math.sin(angCl) * distCl * 0.8;
+      var clR = radBase * (0.72 + mid * 0.36);
       var clG = ctx.createRadialGradient(clX, clY, 4, clX, clY, clR);
-      clG.addColorStop(0, cl % 2 === 0 ? rgba1(0.18 + bass * 0.16) : rgba2(0.18 + mid * 0.16));
-      clG.addColorStop(0.55, cl % 2 === 0 ? rgba2(0.08) : rgba1(0.08));
+      clG.addColorStop(0, cl % 2 === 0 ? rgba1(0.20 + bass * 0.18) : rgba2(0.20 + mid * 0.18));
+      clG.addColorStop(0.55, cl % 2 === 0 ? rgba2(0.09) : rgba1(0.09));
       clG.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = clG;
       ctx.beginPath(); ctx.arc(clX, clY, clR, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 2. Coeur stellaire incandescent central
-    var coreG = ctx.createRadialGradient(cx, cy, 2, cx, cy, radBase * 1.15);
-    coreG.addColorStop(0, "rgba(255, 255, 255, " + (0.45 + bass * 0.35) + ")");
-    coreG.addColorStop(0.25, rgba1(0.42 + bass * 0.25));
-    coreG.addColorStop(0.62, rgba2(0.18 + mid * 0.14));
+    // 3. Bras spiraux galactiques 3D en rotation
+    for (var arm = 0; arm < 2; arm++) {
+      ctx.beginPath();
+      for (var stp = 0; stp <= 42; stp++) {
+        var tS = stp / 42;
+        var angS = tS * Math.PI * 2.6 + arm * Math.PI - now * 0.55;
+        var radS = radBase * (0.18 + tS * 1.15);
+        var sx0 = Math.cos(angS) * radS;
+        var sy0 = Math.sin(angS * 0.5) * radBase * 0.22 * (arm === 0 ? 1 : -1);
+        var sz0 = Math.sin(angS) * radS;
+
+        var sx1 = sx0 * cosY - sz0 * sinY;
+        var sz1 = sz0 * cosY + sx0 * sinY;
+        var sy2 = sy0 * cosX - sz1 * sinX;
+        var sz2 = sz1 * cosX + sy0 * sinX;
+        var pS = 480 / (480 + sz2);
+        var pxS = cx + sx1 * pS, pyS = cy + sy2 * pS;
+        if (stp === 0) ctx.moveTo(pxS, pyS); else ctx.lineTo(pxS, pyS);
+      }
+      ctx.strokeStyle = arm === 0 ? rgba1(0.32 + bass * 0.28) : rgba2(0.32 + mid * 0.28);
+      ctx.lineWidth = 4.5 + bass * 4.0;
+      ctx.stroke();
+    }
+
+    // 4. Coeur stellaire hyper-lumineux + lentille centrale
+    var coreG = ctx.createRadialGradient(cx, cy, 1, cx, cy, radBase * 1.15);
+    coreG.addColorStop(0, "rgba(255, 255, 255, " + (0.65 + bass * 0.35) + ")");
+    coreG.addColorStop(0.20, rgba1(0.52 + bass * 0.25));
+    coreG.addColorStop(0.55, rgba2(0.22 + mid * 0.16));
     coreG.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = coreG; ctx.beginPath(); ctx.arc(cx, cy, radBase * 1.15, 0, Math.PI * 2); ctx.fill();
 
-    // 3. Anneaux gyroscopiques 3D autour de la nebuleuse
-    for (var gr = 0; gr < 2; gr++) {
+    // 5. Trois anneaux gyroscopiques 3D avec satellites lumineux
+    for (var gr = 0; gr < 3; gr++) {
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate((gr === 0 ? 0.38 : -0.45) + dxN * 0.35);
-      var rRing = radBase * (1.18 + gr * 0.24 + high * 0.14);
-      var tiltY = Math.max(0.18, Math.abs(0.32 + dyN * 0.28 + Math.sin(now * 0.6 + gr) * 0.12));
-      ctx.strokeStyle = gr === 0 ? rgba1(0.36 + high * 0.3) : rgba2(0.34 + mid * 0.28);
-      ctx.lineWidth = 1.4 + high * 1.2;
+      var angGyro = (gr === 0 ? 0.36 : (gr === 1 ? -0.48 : 0.08)) + dxN * (0.35 + gr * 0.1);
+      ctx.rotate(angGyro);
+      var rRing = radBase * (1.12 + gr * 0.20 + high * 0.14);
+      var tiltY = Math.max(0.16, Math.abs(0.28 + dyN * 0.26 + Math.sin(now * 0.7 + gr * 1.4) * 0.14));
+      ctx.strokeStyle = gr % 2 === 0 ? rgba1(0.40 + high * 0.32) : rgba2(0.38 + mid * 0.30);
+      ctx.lineWidth = 1.5 + high * 1.2;
       ctx.beginPath();
       ctx.ellipse(0, 0, rRing, rRing * tiltY, 0, 0, Math.PI * 2);
       ctx.stroke();
+
+      // Satellite orbital sur chaque anneau
+      var satAng = now * (1.4 - gr * 0.3) * (gr % 2 === 0 ? 1 : -1) + gr * 2.1;
+      var satX = Math.cos(satAng) * rRing;
+      var satY = Math.sin(satAng) * rRing * tiltY;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(satX, satY, 2.6 + bass * 2.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
-    // 4. Ondes de choc sur les kicks
+    // 6. Ondes de choc spheriques sur les kicks
     for (var w = ondes.length - 1; w >= 0; w--) {
       var ow = ondes[w];
-      ow.r += 4.2 + bass * 4.5;
+      ow.r += 4.6 + bass * 4.8;
       ow.a *= 0.93;
       if (ow.a < 0.03) { ondes.splice(w, 1); continue; }
-      ctx.strokeStyle = rgba1(ow.a * 0.65);
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = rgba1(ow.a * 0.72);
+      ctx.lineWidth = 2.0;
       ctx.beginPath(); ctx.arc(cx, cy, ow.r, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // 5. Projection 3D de 135 noeuds quantiques avec respiration organique
+    // 7. Projection 3D de 175 noeuds stellaires multi-couches
     var pts3D = [];
-    var totalPts = 135;
+    var totalPts = 175;
     for (var n = 0; n < totalPts; n++) {
       var phi = Math.acos(1 - 2 * ((n + 0.5) / totalPts));
-      var theta = Math.PI * (1 + Math.sqrt(5)) * n + Math.sin(now * 0.9 + n * 0.2) * 0.08;
+      var theta = Math.PI * (1 + Math.sqrt(5)) * n + Math.sin(now * 1.1 + n * 0.25) * 0.10;
       var sp = sSpec[n % 48] || 0;
-      var couche = (n % 3 === 0) ? 0.55 : ((n % 3 === 1) ? 0.88 : 1.15);
-      var rPt = radBase * couche * (0.82 + sp * 0.58);
+      var couche = (n % 4 === 0) ? 0.45 : ((n % 4 === 1) ? 0.78 : ((n % 4 === 2) ? 1.05 : 1.32));
+      var rPt = radBase * couche * (0.80 + sp * 0.62);
 
       var x0 = rPt * Math.sin(phi) * Math.cos(theta);
       var y0 = rPt * Math.cos(phi);
@@ -206,43 +257,45 @@ window.animer = function() {
       var z1 = z0 * cosY + x0 * sinY;
       var y2 = y0 * cosX - z1 * sinX;
       var z2 = z1 * cosX + y0 * sinX;
-      var persp = 480 / (480 + z2);
+      var persp = 490 / (490 + z2);
       pts3D.push({ x: cx + x1 * persp, y: cy + y2 * persp, z: z2, p: persp, sp: sp, idx: n });
     }
 
-    // Tri de profondeur (Z-Sorting : du fond vers l'avant)
     pts3D.sort(function(a, b) { return b.z - a.z; });
 
-    // 6. Filaments synaptiques et arcs electriques entre noeuds proches
+    // 8. Constellations synaptiques et eclairs fractals entre noeuds excites
     for (var a1 = 0; a1 < pts3D.length; a1++) {
       var pA = pts3D[a1];
-      var depthA = Math.max(0.18, Math.min(1.0, (pA.p - 0.55) * 1.6));
+      var depthA = Math.max(0.16, Math.min(1.0, (pA.p - 0.52) * 1.65));
       for (var a2 = a1 + 1; a2 < pts3D.length; a2++) {
         var pB = pts3D[a2];
         var dAB = Math.hypot(pA.x - pB.x, pA.y - pB.y);
-        if (dAB < 56) {
-          var ratio = 1 - dAB / 56;
+        if (dAB < 52) {
+          var ratio = 1 - dAB / 52;
           var excite = (pA.sp + pB.sp) * 0.5;
-          if (excite > 0.34 && dAB < 44) {
-            // Arc synaptique blanc incandescent sur les pics audio
-            ctx.strokeStyle = "rgba(255, 255, 255, " + (ratio * depthA * 0.65) + ")";
+          if (excite > 0.36 && dAB < 42) {
+            // Eclair synaptique fractal en 3 segments
+            var mx = (pA.x + pB.x) * 0.5 + (Math.random() - 0.5) * 9;
+            var my = (pA.y + pB.y) * 0.5 + (Math.random() - 0.5) * 9;
+            ctx.strokeStyle = "rgba(255, 255, 255, " + (ratio * depthA * 0.78) + ")";
             ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(mx, my); ctx.lineTo(pB.x, pB.y); ctx.stroke();
           } else {
-            ctx.strokeStyle = (pA.idx % 2 === 0) ? rgba1(ratio * depthA * 0.38) : rgba2(ratio * depthA * 0.38);
-            ctx.lineWidth = 0.85;
+            ctx.strokeStyle = (pA.idx % 2 === 0) ? rgba1(ratio * depthA * 0.36) : rgba2(ratio * depthA * 0.36);
+            ctx.lineWidth = 0.8;
+            ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
           }
-          ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
         }
       }
 
-      // Etoile / Noeud lumineux avec halo de profondeur
-      var rStar = Math.max(1.2, (2.1 + pA.sp * 4.4) * pA.p);
-      if (pA.sp > 0.25 && depthA > 0.5) {
-        var hG = ctx.createRadialGradient(pA.x, pA.y, 0, pA.x, pA.y, rStar * 3.4);
-        hG.addColorStop(0, pA.idx % 2 === 0 ? rgba1(0.65 * depthA) : rgba2(0.65 * depthA));
+      // Etoile / Noeud avec halo volumetrique
+      var rStar = Math.max(1.1, (2.0 + pA.sp * 4.5) * pA.p);
+      if (pA.sp > 0.22 && depthA > 0.45) {
+        var hG = ctx.createRadialGradient(pA.x, pA.y, 0, pA.x, pA.y, rStar * 3.8);
+        hG.addColorStop(0, pA.idx % 2 === 0 ? rgba1(0.70 * depthA) : rgba2(0.70 * depthA));
         hG.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = hG;
-        ctx.beginPath(); ctx.arc(pA.x, pA.y, rStar * 3.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(pA.x, pA.y, rStar * 3.8, 0, Math.PI * 2); ctx.fill();
       }
       ctx.fillStyle = pA.idx % 3 === 0 ? "rgba(255, 255, 255, " + depthA + ")" : (pA.idx % 2 === 0 ? rgba1(depthA) : rgba2(depthA));
       ctx.beginPath(); ctx.arc(pA.x, pA.y, rStar, 0, Math.PI * 2); ctx.fill();
