@@ -342,16 +342,8 @@ ctx.fillRect(sx0 + b * bw, cy + 90 - bh, bw - 3, bh);
 }
 }
 }
+window.changerSource = changerSource;
 window.addEventListener("pywebviewready", function() { chargerListe(); boucleEtat(); });
 setTimeout(function() { if (window.pywebview) { chargerListe(); boucleEtat(); } }, 500);
 function _loopBH() { if (window.animer) window.animer(); requestAnimationFrame(_loopBH); }
 requestAnimationFrame(_loopBH);
-
-
-window.changerSource = changerSource;
-setTimeout(function() {
-  ["local", "stream", "fav"].forEach(function(s) {
-    var el = document.getElementById("src-" + s);
-    if (el) el.addEventListener("pointerdown", function(e) { e.stopPropagation(); changerSource(s, el); });
-  });
-}, 300);

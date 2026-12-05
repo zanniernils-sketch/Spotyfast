@@ -159,8 +159,29 @@
   </div>
   <script src="app.js"></script><script src="gargantua.js"></script><script src="pluie.js"></script><script src="aimant.js"></script><script src="curseur.js"></script>
 <script>setTimeout(function(){var s=document.getElementById("splash");if(s){s.style.opacity="0";setTimeout(function(){if(s)s.remove();},600);}},900);</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  ["local", "stream", "fav"].forEach(function(s) {
+    var b = document.getElementById("src-" + s);
+    if (b) {
+      b.onclick = function() {
+        ["local", "stream", "fav"].forEach(function(k) {
+          var el = document.getElementById("src-" + k);
+          if (el) el.classList.toggle("active", k === s);
+        });
+        if (window.changerSource) {
+          window.changerSource(s, b);
+        } else {
+          document.getElementById("track-count").innerText = "ERREUR JS DANS APP.JS";
+        }
+      };
+    }
+  });
+});
+</script>
 </body>
 </html>
+
 
 
 
