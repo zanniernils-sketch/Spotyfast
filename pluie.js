@@ -52,7 +52,7 @@
 
       // Impact de la goutte sur la surface de l'eau
       if (g.y >= g.impactY) {
-        if (!dansBH && px > 10 && px < W - 10 && py > 10 && py < H - 10) {
+        if (!dansBH && px > 10 && px < W - 10 && py > 10 && py < H - 10 && Math.random() < 0.166) {
           if (window.perturberEau) {
             window.perturberEau(px, py, W, H, 2, 58);
           }
@@ -100,3 +100,4 @@
   }
   requestAnimationFrame(_loopPluie);
 })();
+
