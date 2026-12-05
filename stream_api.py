@@ -90,3 +90,29 @@ class ClientStreamingAudius:
     def rechercher(self, requete, limite=25): return rechercher_stream(requete)
     def url_stream(self, url_ou_id): return extraire_flux_audio(url_ou_id)[0]
     def obtenir_flux(self, url_ou_id): return extraire_flux_audio(url_ou_id)
+
+    def preparer_flux(self, url_ou_id):
+        import os, tempfile, uuid
+        cible = url_ou_id if (url_ou_id.startswith("http") or url_ou_id.startswith("ytsearch")) else f"https://youtube.com{url_ou_id}"
+        dossier_tmp = os.path.join(tempfile.gettempdir(), "spotifast_stream")
+        os.makedirs(dossier_tmp, exist_ok=True)
+        base_out = os.path.join(dossier_tmp, f"flux_{uuid.uuid4().hex[:10]}")
+        opts = {
+            "format": "bestaudio[ext=m4a]/bestaudio/best",
+            "outtmpl": base_out + ".%(ext)s",
+            "quiet": True,
+            "no_warnings": True,
+            "noplaylist": True,
+            "socket_timeout": 8,
+        }
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(cible, download=True)
+            if "entries" in info and info["entries"]:
+                info = info["entries"][0]
+            fichier = ydl.prepare_filename(info)
+            if os.path.exists(fichier):
+                return fichier
+            for f in os.listdir(dossier_tmp):
+                if f.startswith(os.path.basename(base_out)):
+                    return os.path.join(dossier_tmp, f)
+        return None
