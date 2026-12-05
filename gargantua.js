@@ -126,37 +126,37 @@ window.animer = function() {
   } else if (modeVisu === "nebula") {
     var dxN = gActif ? Math.max(-1, Math.min(1, (sMouseX - cx) / (W * 0.5))) : 0;
     var dyN = gActif ? Math.max(-1, Math.min(1, (sMouseY - cy) / (H * 0.5))) : 0;
-    var radBase = Math.min(W, H) * 0.28 + bass * 34;
-    var rotY = now * 0.28 + dxN * 1.65;
-    var rotX = Math.sin(now * 0.18) * 0.35 + dyN * 1.25;
+    var radBase = Math.min(W, H) * 0.285 + bass * 34;
+    var rotY = now * 0.26 + dxN * 1.75;
+    var rotX = Math.sin(now * 0.17) * 0.36 + dyN * 1.30;
     var cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX);
 
     if (bass > 0.52 && bass - lastB > 0.09 && ondes.length < 4) {
-      ondes.push({ r: radBase * 0.18, a: 0.75 });
+      ondes.push({ r: radBase * 0.16, a: 0.78 });
     }
     lastB = bass;
 
     ctx.save();
 
-    // 1. Halo nebulaire profond d'arriere-plan (sans bruler le centre)
-    var deepBg = ctx.createRadialGradient(cx, cy, radBase * 0.1, cx, cy, radBase * 1.65);
-    deepBg.addColorStop(0, rgba1(0.16 + bass * 0.12));
-    deepBg.addColorStop(0.45, rgba2(0.14 + mid * 0.10));
-    deepBg.addColorStop(0.80, rgba1(0.04));
+    // 1. Halo cosmique profond multicouche
+    var deepBg = ctx.createRadialGradient(cx, cy, radBase * 0.08, cx, cy, radBase * 1.75);
+    deepBg.addColorStop(0, rgba1(0.18 + bass * 0.12));
+    deepBg.addColorStop(0.42, rgba2(0.15 + mid * 0.11));
+    deepBg.addColorStop(0.78, rgba1(0.05));
     deepBg.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = deepBg;
-    ctx.beginPath(); ctx.arc(cx, cy, radBase * 1.65, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, radBase * 1.75, 0, Math.PI * 2); ctx.fill();
 
     ctx.globalCompositeOperation = "lighter";
 
-    // 2. Volutes de gaz nebulaire en 3D (nuages organiques etires en spirale ouverte)
-    for (var cl = 0; cl < 18; cl++) {
-      var tCl = cl / 18;
-      var angCl = tCl * Math.PI * 3.5 + now * 0.16;
-      var rCl3D = radBase * (0.25 + tCl * 0.95);
-      var gx0 = Math.cos(angCl) * rCl3D * 1.25;
-      var gy0 = Math.sin(angCl * 1.7) * radBase * 0.38;
-      var gz0 = Math.sin(angCl) * rCl3D * 1.25;
+    // 2. Volutes de gaz nebulaire en 3D (24 nuages organiques)
+    for (var cl = 0; cl < 24; cl++) {
+      var tCl = cl / 24;
+      var angCl = tCl * Math.PI * 4.0 + now * 0.15;
+      var rCl3D = radBase * (0.20 + tCl * 1.02);
+      var gx0 = Math.cos(angCl) * rCl3D * 1.28;
+      var gy0 = Math.sin(angCl * 1.6) * radBase * 0.40;
+      var gz0 = Math.sin(angCl) * rCl3D * 1.28;
 
       var gx1 = gx0 * cosY - gz0 * sinY;
       var gz1 = gz0 * cosY + gx0 * sinY;
@@ -166,8 +166,8 @@ window.animer = function() {
 
       var clX = cx + gx1 * pG;
       var clY = cy + gy2 * pG;
-      var clR = radBase * (0.34 + (cl % 3) * 0.12 + mid * 0.18) * pG;
-      var alphaCl = (0.075 + bass * 0.055) * Math.min(1.2, pG);
+      var clR = radBase * (0.32 + (cl % 4) * 0.10 + mid * 0.18) * pG;
+      var alphaCl = (0.068 + bass * 0.048) * Math.min(1.2, pG);
 
       var clGrad = ctx.createRadialGradient(clX, clY, 2, clX, clY, clR);
       clGrad.addColorStop(0, cl % 2 === 0 ? rgba1(alphaCl) : rgba2(alphaCl));
@@ -177,17 +177,45 @@ window.animer = function() {
       ctx.beginPath(); ctx.arc(clX, clY, clR, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 3. Filaments de plasma soyeux (3 bras galactiques fins et organiques)
-    for (var arm = 0; arm < 3; arm++) {
+    // 3. Poussieres sombres d'absorption (Dark Lanes) pour le contraste 3D James Webb
+    ctx.globalCompositeOperation = "source-over";
+    for (var dl = 0; dl < 3; dl++) {
       ctx.beginPath();
-      for (var stp = 0; stp <= 54; stp++) {
-        var tS = stp / 54;
-        var angS = tS * Math.PI * 2.4 + arm * (Math.PI * 2 / 3) - now * 0.35;
-        var spArm = sSpec[(stp + arm * 12) % 48] || 0;
-        var radS = radBase * (0.14 + tS * 1.18 + spArm * 0.14);
-        var sx0 = Math.cos(angS) * radS * 1.2;
-        var sy0 = Math.sin(angS * 1.3) * radBase * 0.28 * (arm - 1);
-        var sz0 = Math.sin(angS) * radS * 1.2;
+      for (var sDl = 0; sDl <= 40; sDl++) {
+        var tD = sDl / 40;
+        var angD = tD * Math.PI * 2.2 + dl * (Math.PI * 2 / 3) + 0.35 - now * 0.32;
+        var radD = radBase * (0.24 + tD * 1.05);
+        var dx0 = Math.cos(angD) * radD * 1.2;
+        var dy0 = Math.sin(angD * 1.2) * radBase * 0.22 * (dl - 1);
+        var dz0 = Math.sin(angD) * radD * 1.2;
+
+        var dx1 = dx0 * cosY - dz0 * sinY;
+        var dz1 = dz0 * cosY + dx0 * sinY;
+        var dy2 = dy0 * cosX - dz1 * sinX;
+        var dz2 = dz1 * cosX + dy0 * sinX;
+        var pD = 520 / (520 + dz2);
+        var pxD = cx + dx1 * pD, pyD = cy + dy2 * pD;
+        if (sDl === 0) ctx.moveTo(pxD, pyD); else ctx.lineTo(pxD, pyD);
+      }
+      ctx.strokeStyle = "rgba(4, 5, 12, 0.38)";
+      ctx.lineWidth = 7.5;
+      ctx.stroke();
+    }
+    ctx.globalCompositeOperation = "lighter";
+
+    // 4. Filaments de plasma doubles (3 bras galactiques principaux + 3 brins fins)
+    for (var arm = 0; arm < 6; arm++) {
+      var estPrincipal = arm < 3;
+      var baseIdx = arm % 3;
+      ctx.beginPath();
+      for (var stp = 0; stp <= 58; stp++) {
+        var tS = stp / 58;
+        var angS = tS * Math.PI * 2.5 + baseIdx * (Math.PI * 2 / 3) + (estPrincipal ? 0 : 0.18) - now * 0.34;
+        var spArm = sSpec[(stp + arm * 9) % 48] || 0;
+        var radS = radBase * (0.13 + tS * 1.22 + spArm * (estPrincipal ? 0.15 : 0.22));
+        var sx0 = Math.cos(angS) * radS * 1.22;
+        var sy0 = Math.sin(angS * 1.35) * radBase * 0.28 * (baseIdx - 1);
+        var sz0 = Math.sin(angS) * radS * 1.22;
 
         var sx1 = sx0 * cosY - sz0 * sinY;
         var sz1 = sz0 * cosY + sx0 * sinY;
@@ -197,34 +225,33 @@ window.animer = function() {
         var pxS = cx + sx1 * pS, pyS = cy + sy2 * pS;
         if (stp === 0) ctx.moveTo(pxS, pyS); else ctx.lineTo(pxS, pyS);
       }
-      ctx.strokeStyle = arm % 2 === 0 ? rgba1(0.22 + bass * 0.18) : rgba2(0.22 + mid * 0.18);
-      ctx.lineWidth = 1.6 + bass * 1.5;
+      ctx.strokeStyle = arm % 2 === 0 ? rgba1((estPrincipal ? 0.24 : 0.14) + bass * 0.18) : rgba2((estPrincipal ? 0.24 : 0.14) + mid * 0.18);
+      ctx.lineWidth = (estPrincipal ? 1.8 : 0.9) + bass * (estPrincipal ? 1.5 : 0.8);
       ctx.stroke();
     }
 
-    // 4. Coeur de pulsar cisele (fin, sans tache blanche brulee) + flare optique
-    var coreR = radBase * (0.28 + bass * 0.14);
+    // 5. Coeur de pulsar cisele + double flare anamorphique croise
+    var coreR = radBase * (0.26 + bass * 0.14);
     var coreG = ctx.createRadialGradient(cx, cy, 1, cx, cy, coreR);
-    coreG.addColorStop(0, "rgba(255, 255, 255, 0.85)");
-    coreG.addColorStop(0.22, rgba1(0.45 + bass * 0.25));
-    coreG.addColorStop(0.65, rgba2(0.15));
+    coreG.addColorStop(0, "rgba(255, 255, 255, 0.90)");
+    coreG.addColorStop(0.22, rgba1(0.48 + bass * 0.25));
+    coreG.addColorStop(0.65, rgba2(0.16));
     coreG.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = coreG; ctx.beginPath(); ctx.arc(cx, cy, coreR, 0, Math.PI * 2); ctx.fill();
 
-    // Fin rayon anamorphique horizontal
-    var flareW = radBase * (1.55 + bass * 0.85);
+    var flareW = radBase * (1.65 + bass * 0.90);
     var anamG = ctx.createLinearGradient(cx - flareW, cy, cx + flareW, cy);
     anamG.addColorStop(0, "rgba(0,0,0,0)");
-    anamG.addColorStop(0.35, rgba1(0.18 + high * 0.20));
-    anamG.addColorStop(0.50, "rgba(255, 255, 255, " + (0.55 + bass * 0.35) + ")");
-    anamG.addColorStop(0.65, rgba2(0.18 + high * 0.20));
+    anamG.addColorStop(0.35, rgba1(0.20 + high * 0.22));
+    anamG.addColorStop(0.50, "rgba(255, 255, 255, " + (0.60 + bass * 0.35) + ")");
+    anamG.addColorStop(0.65, rgba2(0.20 + high * 0.22));
     anamG.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = anamG;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, flareW, 1.4 + bass * 1.8, dxN * 0.12, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, flareW, 1.3 + bass * 1.8, dxN * 0.12, 0, Math.PI * 2);
     ctx.fill();
 
-    // 5. Ondes de choc fines sur les kicks
+    // 6. Ondes de choc fines sur les kicks
     for (var w = ondes.length - 1; w >= 0; w--) {
       var ow = ondes[w];
       ow.r += 4.2 + bass * 4.0;
@@ -235,21 +262,33 @@ window.animer = function() {
       ctx.beginPath(); ctx.arc(cx, cy, ow.r, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // 6. Amas de 260 etoiles et poussieres cosmiques en 3D (Z-Sorted)
+    // 7. Amas de 360 etoiles et poussieres stellaires spirales en 3D (Z-Sorted)
     var pts3D = [];
-    var totalPts = 260;
+    var totalPts = 360;
     for (var n = 0; n < totalPts; n++) {
-      var phi = Math.acos(1 - 2 * ((n + 0.5) / totalPts));
-      var theta = Math.PI * (1 + Math.sqrt(5)) * n + Math.sin(now * 0.7 + n * 0.18) * 0.09;
       var sp = sSpec[n % 48] || 0;
-      // Repartition en disque nebulaire aplati + halo spherique
-      var estDisque = (n % 3 !== 0);
-      var couche = 0.25 + ((n * 37) % 100) / 100 * 1.25;
-      var rPt = radBase * couche * (0.85 + sp * 0.48);
-
-      var x0 = rPt * Math.sin(phi) * Math.cos(theta) * (estDisque ? 1.25 : 0.95);
-      var y0 = rPt * Math.cos(phi) * (estDisque ? 0.58 : 0.95);
-      var z0 = rPt * Math.sin(phi) * Math.sin(theta) * (estDisque ? 1.25 : 0.95);
+      var x0, y0, z0;
+      if (n < 120) {
+        // Poussiere stellaire suivant exactement les 3 bras spiraux
+        var bIdx = n % 3;
+        var tB = (n / 120);
+        var angB = tB * Math.PI * 2.5 + bIdx * (Math.PI * 2 / 3) - now * 0.34 + ((n * 17) % 10 - 5) * 0.04;
+        var radB = radBase * (0.16 + tB * 1.22 + sp * 0.16);
+        x0 = Math.cos(angB) * radB * 1.22;
+        y0 = Math.sin(angB * 1.35) * radBase * 0.28 * (bIdx - 1) + ((n * 29) % 10 - 5) * 2.2;
+        z0 = Math.sin(angB) * radB * 1.22;
+      } else {
+        // Halo spherique d'etoiles et amas profonds
+        var idxH = n - 120;
+        var phi = Math.acos(1 - 2 * ((idxH + 0.5) / 240));
+        var theta = Math.PI * (1 + Math.sqrt(5)) * idxH + Math.sin(now * 0.65 + idxH * 0.18) * 0.08;
+        var estDisque = (idxH % 3 !== 0);
+        var couche = 0.22 + ((idxH * 37) % 100) / 100 * 1.32;
+        var rPt = radBase * couche * (0.85 + sp * 0.45);
+        x0 = rPt * Math.sin(phi) * Math.cos(theta) * (estDisque ? 1.28 : 0.96);
+        y0 = rPt * Math.cos(phi) * (estDisque ? 0.56 : 0.96);
+        z0 = rPt * Math.sin(phi) * Math.sin(theta) * (estDisque ? 1.28 : 0.96);
+      }
 
       var x1 = x0 * cosY - z0 * sinY;
       var z1 = z0 * cosY + x0 * sinY;
@@ -261,48 +300,55 @@ window.animer = function() {
 
     pts3D.sort(function(a, b) { return b.z - a.z; });
 
-    // 7. Constellations fines et etoiles avec aigrettes de diffraction
+    // 8. Constellations fines, arcs de choc et etoiles a aigrettes James Webb
     for (var a1 = 0; a1 < pts3D.length; a1++) {
       var pA = pts3D[a1];
-      var depthA = Math.max(0.14, Math.min(0.95, (pA.p - 0.52) * 1.6));
+      var depthA = Math.max(0.14, Math.min(0.96, (pA.p - 0.52) * 1.6));
 
-      // Relier uniquement les etoiles proches avec des fils tres fins (0.55px)
-      for (var a2 = a1 + 1; a2 < Math.min(pts3D.length, a1 + 26); a2++) {
+      for (var a2 = a1 + 1; a2 < Math.min(pts3D.length, a1 + 24); a2++) {
         var pB = pts3D[a2];
         var dAB = Math.hypot(pA.x - pB.x, pA.y - pB.y);
-        if (dAB < 44) {
-          var ratio = 1 - dAB / 44;
-          ctx.strokeStyle = (pA.idx % 2 === 0) ? rgba1(ratio * depthA * 0.26) : rgba2(ratio * depthA * 0.26);
-          ctx.lineWidth = 0.55;
+        if (dAB < 40) {
+          var ratio = 1 - dAB / 40;
+          ctx.strokeStyle = (pA.idx % 2 === 0) ? rgba1(ratio * depthA * 0.24) : rgba2(ratio * depthA * 0.24);
+          ctx.lineWidth = 0.5;
           ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
         }
       }
 
-      var estGeante = (pA.idx % 17 === 0);
-      var rStar = (estGeante ? 2.1 + pA.sp * 2.8 : 0.8 + pA.sp * 1.9) * pA.p;
+      var estGeante = (pA.idx % 21 === 0);
+      var rStar = (estGeante ? 2.2 + pA.sp * 2.8 : 0.7 + pA.sp * 1.8) * pA.p;
 
-      // Halo doux et aigrettes en croix sur les etoiles geantes
       if (estGeante && depthA > 0.45) {
-        var hG = ctx.createRadialGradient(pA.x, pA.y, 0, pA.x, pA.y, rStar * 4.5);
-        hG.addColorStop(0, pA.idx % 2 === 0 ? rgba1(0.55 * depthA) : rgba2(0.55 * depthA));
+        var hG = ctx.createRadialGradient(pA.x, pA.y, 0, pA.x, pA.y, rStar * 4.8);
+        hG.addColorStop(0, pA.idx % 2 === 0 ? rgba1(0.60 * depthA) : rgba2(0.60 * depthA));
         hG.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = hG;
-        ctx.beginPath(); ctx.arc(pA.x, pA.y, rStar * 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(pA.x, pA.y, rStar * 4.8, 0, Math.PI * 2); ctx.fill();
 
-        // Aigrettes de diffraction (croix stellaire)
-        var spikeLen = rStar * (3.2 + high * 2.5);
-        ctx.strokeStyle = "rgba(255, 255, 255, " + (depthA * 0.55) + ")";
-        ctx.lineWidth = 0.65;
+        // Arc de choc devant l'etoile geante
+        ctx.strokeStyle = pA.idx % 2 === 0 ? rgba1(depthA * 0.45) : rgba2(depthA * 0.45);
+        ctx.lineWidth = 0.9;
         ctx.beginPath();
-        ctx.moveTo(pA.x - spikeLen, pA.y); ctx.lineTo(pA.x + spikeLen, pA.y);
-        ctx.moveTo(pA.x, pA.y - spikeLen); ctx.lineTo(pA.x, pA.y + spikeLen);
+        ctx.arc(pA.x, pA.y, rStar * 2.4, -0.7, 0.7);
         ctx.stroke();
-      }
 
-      ctx.fillStyle = (pA.idx % 4 === 0) ? "rgba(255, 255, 255, " + depthA + ")" : (pA.idx % 2 === 0 ? rgba1(depthA) : rgba2(depthA));
-      ctx.beginPath(); ctx.arc(pA.x, pA.y, Math.max(0.7, rStar), 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
+        // 6 aigrettes de diffraction style James Webb
+        var spikeLen = rStar * (3.5 + high * 2.6);
+        ctx.strokeStyle = "rgba(255, 255, 255, " + (depthA * 0.58) + ")";
+        ctx.lineWidth = 0.65;
+        for (var spk = 0; spk < 3; spk++) {
+          var aSpk = (spk * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(pA.x - Math.cos(aSpk) * spikeLen, pA.y - Math.sin(aSpk) * spikeLen);
+          ctx.lineTo(pA.x + Math.cos(aSpk) * spikeLen, pA.y + Math.sin(aSpk) * spikeLen);
+ctx.stroke();
+}
+}
+ctx.fillStyle = (pA.idx % 4 === 0) ? "rgba(255, 255, 255, " + depthA + ")" : (pA.idx % 2 === 0 ? rgba1(depthA) : rgba2(depthA));
+ctx.beginPath(); ctx.arc(pA.x, pA.y, Math.max(0.65, rStar), 0, Math.PI * 2); ctx.fill();
+}
+ctx.restore();
   } else if (modeVisu === "dna") {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
