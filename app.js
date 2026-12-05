@@ -243,7 +243,7 @@ afficherListe(dernierIdx);
 };
 var _etatEnCours = false;
 function boucleEtat() {
-if (!window._appEnArrierePlan && !_etatEnCours && window.pywebview && pywebview.api && pywebview.api.etat) {
+if (!_etatEnCours && window.pywebview && pywebview.api && pywebview.api.etat) {
 _etatEnCours = true;
 pywebview.api.etat().then(function(st) {
 _etatEnCours = false;
