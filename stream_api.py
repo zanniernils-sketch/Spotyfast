@@ -116,3 +116,13 @@ class ClientStreamingAudius:
                 if f.startswith(os.path.basename(base_out)):
                     return os.path.join(dossier_tmp, f)
         return None
+
+    def liberer_tampon(self):
+        import os, tempfile, glob
+        dossier_tmp = os.path.join(tempfile.gettempdir(), "spotifast_stream")
+        if os.path.isdir(dossier_tmp):
+            for f in glob.glob(os.path.join(dossier_tmp, "*")):
+                try:
+                    os.remove(f)
+                except Exception:
+                    pass
