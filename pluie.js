@@ -37,7 +37,7 @@
       var g = gouttes[i];
       g.y += g.spd * (1 + (typeof bass !== "undefined" ? bass * 0.8 : 0));
       g.x -= g.spd * 0.16;
-      if (g.y > 1.05) { g.y = -0.05; g.x = Math.random() * 1.15; }
+      if (g.y > 0.96) { if (window.perturberEau && Math.random() < 0.45) { window.perturberEau(g.x * W, g.y * H, W, H, 1, 24); } g.y = -0.05; g.x = Math.random() * 1.15; }
       if (g.x < -0.05) { g.x += 1.1; }
 
       var px = g.x * W;
@@ -65,4 +65,5 @@
 
   function _loopPluie(){ dessinerPluie(); requestAnimationFrame(_loopPluie); } requestAnimationFrame(_loopPluie);
 })();
+
 
