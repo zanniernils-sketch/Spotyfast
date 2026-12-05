@@ -56,7 +56,7 @@ window.animer = function() {
     for (var side = -1; side <= 1; side += 2) {
       ctx.save(); ctx.scale(1.0 + Math.abs(dx) * 0.08, side * (0.98 - Math.abs(dy) * 0.28));
       var gDome = ctx.createRadialGradient(0, -R * 0.08, R * 0.96, 0, -R * 0.08, R * (1.82 + mid * 0.22));
-      gDome.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+      gDome.addColorStop(0, "rgba(255, 255, 255, 0.72)");
       gDome.addColorStop(0.22, rgba1(0.88));
       gDome.addColorStop(0.50, rgba2(0.52 + bass * 0.22));
       gDome.addColorStop(1, "rgba(0, 0, 0, 0)");
@@ -69,7 +69,7 @@ window.animer = function() {
       var dG = ctx.createLinearGradient(-rx, 0, rx, 0);
       dG.addColorStop(0, rgba2(0)); dG.addColorStop(0.24, rgba2(0.68 - rk * 0.45));
       dG.addColorStop(0.50, rgba1(0.95 - rk * 0.58)); dG.addColorStop(0.76, rgba2(0.64 - rk * 0.42)); dG.addColorStop(1, rgba2(0));
-      ctx.strokeStyle = dG; ctx.lineWidth = (3.6 - rk * 1.9) * (1 + mid * 0.4);
+      ctx.strokeStyle = dG; ctx.lineWidth = (1.75 - rk * 0.85) * (1 + mid * 0.32);
       ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, Math.PI, Math.PI * 2); ctx.stroke();
     }
 
@@ -84,9 +84,9 @@ window.animer = function() {
       var rf = f / 20, frx = R * (1.10 + rf * 2.40 + bass * 0.18), fry = frx * openY;
       var fG = ctx.createLinearGradient(-frx, fY, frx, fY);
       fG.addColorStop(0, rgba2(0)); fG.addColorStop(0.22, rgba2(0.75 - rf * 0.46));
-      fG.addColorStop(0.45, "rgba(255, 255, 255, " + (0.98 - rf * 0.56) + ")");
+      fG.addColorStop(0.20, "rgba(255, 255, 255, " + ((0.48 - rf * 0.34) * (0.45 + 0.55 * Math.sin(rf * 32 - now * 6.5 + f))) + ")");
       fG.addColorStop(0.62, rgba1(0.92 - rf * 0.55)); fG.addColorStop(0.80, rgba2(0.68 - rf * 0.42)); fG.addColorStop(1, rgba2(0));
-      ctx.strokeStyle = fG; ctx.lineWidth = (4.2 - rf * 2.2) * (1 + bass * 0.48);
+      ctx.strokeStyle = fG; ctx.lineWidth = (1.75 - rf * 0.85) * (1 + bass * 0.35);
       ctx.beginPath(); ctx.ellipse(0, fY, frx, fry, 0, 0, Math.PI); ctx.stroke();
     }
 
@@ -94,7 +94,7 @@ window.animer = function() {
       var pt = parts[p2]; pt.ang += pt.spd * (1.2 + bass * 2.6);
       var prx = R * (1.12 + pt.rN * 2.25 + bass * 0.16), px = Math.cos(pt.ang) * prx, py = Math.sin(pt.ang) * prx * openY + fY;
       if (Math.sin(pt.ang) < 0 && Math.hypot(px, py) < R * 0.98) continue;
-      ctx.strokeStyle = pt.rN < 0.35 ? rgba1(0.9) : rgba2(0.85);
+      ctx.strokeStyle = px < -R * 0.5 ? "rgba(255,255,255,0.92)" : (pt.rN < 0.35 ? rgba1(0.88) : rgba2(0.55));
       ctx.lineWidth = pt.sz * (1 + high * 0.5);
       ctx.beginPath(); ctx.moveTo(Math.cos(pt.ang - pt.spd * 2.4) * prx, Math.sin(pt.ang - pt.spd * 2.4) * prx * openY + fY); ctx.lineTo(px, py); ctx.stroke();
     }
@@ -103,7 +103,7 @@ window.animer = function() {
     for (var fl = 0; fl < flares.length; fl++) {
       var ptF = flares[fl], radF = R * (0.55 + bass * 0.44) * ptF.s;
       var flG = ctx.createRadialGradient(ptF.x, ptF.y, 0, ptF.x, ptF.y, radF);
-      flG.addColorStop(0, "rgba(255, 255, 255, 0.98)"); flG.addColorStop(0.32, rgba1(0.65)); flG.addColorStop(1, "rgba(0, 0, 0, 0)");
+      flG.addColorStop(0, "rgba(255, 255, 255, 0.72)"); flG.addColorStop(0.32, rgba1(0.65)); flG.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = flG; ctx.beginPath(); ctx.arc(ptF.x, ptF.y, radF, 0, Math.PI * 2); ctx.fill();
     }
 
