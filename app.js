@@ -1,6 +1,21 @@
+var _vortexTimer = null, _vortexAng = 0;
 function setChargement(actif) {
-  var st = document.getElementById("loading-star");
-  if (st) st.style.display = actif ? "inline-block" : "none";
+  var wrap = document.getElementById("loading-star-wrap");
+  if (wrap) wrap.style.display = actif ? "inline-flex" : "none";
+  if (actif && !_vortexTimer) {
+    _vortexTimer = setInterval(function() {
+      var el = document.getElementById("loading-star-wrap");
+      if (!el || el.style.display === "none") return;
+      var r = el.getBoundingClientRect();
+      _vortexAng += 0.45;
+      var cx = r.left + r.width * 0.5 + Math.cos(_vortexAng) * 26;
+      var cy = r.top + r.height * 0.5 + Math.sin(_vortexAng) * 26;
+      if (window.perturberEau) window.perturberEau(cx, cy, window.innerWidth, window.innerHeight, 2, 48);
+    }, 45);
+  } else if (!actif && _vortexTimer) {
+    clearInterval(_vortexTimer);
+    _vortexTimer = null;
+  }
 }
 ﻿var _seekDrag = false;
 window.addEventListener("pointerup", function() { _seekDrag = false; });
