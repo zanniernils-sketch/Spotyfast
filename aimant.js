@@ -11,14 +11,14 @@
     button::after, .track::after, .tab::after, .mag-btn::after, .play-big::after {
       content: "";
       position: absolute;
-      top: -20%;
-      left: 130%;
+      top: -25%;
+      left: 135%;
       width: 55%;
-      height: 140%;
+      height: 150%;
       background: linear-gradient(
         105deg,
         rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.55) 50%,
+        rgba(255, 255, 255, 0.58) 50%,
         rgba(255, 255, 255, 0) 100%
       );
       transform: skewX(-22deg);
@@ -28,7 +28,7 @@
       animation: refletDroiteGauche 1.05s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
     }
     @keyframes refletDroiteGauche {
-      0% { left: 135%; opacity: 0.9; }
+      0% { left: 135%; opacity: 0.95; }
       100% { left: -85%; opacity: 0; }
     }
   `;
@@ -43,7 +43,7 @@
   }
 
   function lancerBrillance(btn) {
-    if (!btn || e.buttons !== 0) return;
+    if (!btn) return;
     btn.classList.remove("sheen-run");
     void btn.offsetWidth;
     btn.classList.add("sheen-run");
@@ -81,5 +81,3 @@
     cibleActuelle = null;
   });
 })();
-
-
