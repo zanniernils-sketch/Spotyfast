@@ -4,7 +4,7 @@
     button, .track, .tab, .mag-btn, .play-big, .dot {
       position: relative;
       overflow: hidden;
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background 0.18s ease !important;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1), background 0.28s ease !important;
       transform-style: flat;
       will-change: transform;
     }
@@ -25,7 +25,7 @@
       pointer-events: none;
     }
     button.sheen-run::after, .track.sheen-run::after, .tab.sheen-run::after, .mag-btn.sheen-run::after, .play-big.sheen-run::after {
-      animation: refletDroiteGauche 1.05s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+      animation: refletDroiteGauche 1.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
     @keyframes refletDroiteGauche {
       0% { left: 135%; opacity: 0.95; }

@@ -12,7 +12,7 @@ function rgba1(a) { return "rgba(" + bhRGB1.r + "," + bhRGB1.g + "," + bhRGB1.b 
 function rgba2(a) { return "rgba(" + bhRGB2.r + "," + bhRGB2.g + "," + bhRGB2.b + "," + a + ")"; }
 
 window.animer = function() {
-  for (var i = 0; i < 48; i++) { sSpec[i] += ((spec[i] || 0) - sSpec[i]) * 0.42; }
+  for (var i = 0; i < 48; i++) { sSpec[i] += ((spec[i] || 0) - sSpec[i]) * 0.18; }
   bass = (sSpec[0] + sSpec[1] + sSpec[2] + sSpec[3]) * 0.25;
   mid = (sSpec[8] + sSpec[12] + sSpec[16] + sSpec[20]) * 0.25;
   high = (sSpec[28] + sSpec[34] + sSpec[40] + sSpec[45]) * 0.25;
@@ -20,7 +20,7 @@ window.animer = function() {
   var cv = document.getElementById("visu-canvas");
   if (!cv) return;
   var W = cv.width = cv.clientWidth || 600, H = cv.height = cv.clientHeight || 360, ctx = cv.getContext("2d");
-  if (gActif) { sMouseX += (gMouseX - sMouseX) * 0.12; sMouseY += (gMouseY - sMouseY) * 0.12; }
+  if (gActif) { sMouseX += (gMouseX - sMouseX) * 0.075; sMouseY += (gMouseY - sMouseY) * 0.075; }
   ctx.clearRect(0, 0, W, H);
   var cx = W * 0.5, cy = H * 0.5, now = performance.now() * 0.001;
 
@@ -124,7 +124,7 @@ window.animer = function() {
     }
     ctx.stroke();
   } else {
-    var bw = (W * 0.76) / 48, sx0 = W * 0.12;
+    var bw = (W * 0.76) / 48, sx0 = W * 0.075;
     for (var b = 0; b < 48; b++) {
       var bh = Math.max(6, (sSpec[b] || 0) * (H * 0.82));
       ctx.fillStyle = b % 2 === 0 ? rgba1(0.95) : rgba2(0.95);

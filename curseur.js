@@ -126,10 +126,10 @@
       prevRx = rx;
       prevRy = ry;
 
-      var ax = (tx - rx) * 0.11;
-      var ay = (ty - ry) * 0.11;
-      vx = (vx + ax) * 0.58;
-      vy = (vy + ay) * 0.58;
+      var ax = (tx - rx) * 0.08;
+      var ay = (ty - ry) * 0.08;
+      vx = (vx + ax) * 0.68;
+      vy = (vy + ay) * 0.68;
       rx += vx;
       ry += vy;
 
