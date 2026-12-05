@@ -87,6 +87,6 @@ def extraire_flux_audio(url_ou_id):
         return info["url"], info.get("title")
 
 class ClientStreamingAudius:
-    def rechercher(self, requete): return rechercher_stream(requete)
+    def rechercher(self, requete, limite=25): return rechercher_stream(requete)
     def url_stream(self, url_ou_id): return extraire_flux_audio(url_ou_id)[0]
     def obtenir_flux(self, url_ou_id): return extraire_flux_audio(url_ou_id)
