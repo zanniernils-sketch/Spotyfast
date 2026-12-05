@@ -1,14 +1,17 @@
 ﻿(function() {
-  var gouttes = Array.from({ length: 170 }, function() {
+  var gouttes = Array.from({ length: 165 }, function() {
     return {
       x: Math.random(),
       y: Math.random(),
-      len: 12 + Math.random() * 22,
-      spd: 0.008 + Math.random() * 0.014,
-      op: 0.14 + Math.random() * 0.28,
-      w: 0.8 + Math.random() * 0.9
+      impactY: 0.15 + Math.random() * 0.84,
+      len: 12 + Math.random() * 20,
+      spd: 0.008 + Math.random() * 0.013,
+      op: 0.14 + Math.random() * 0.26,
+      w: 0.8 + Math.random() * 0.8
     };
   });
+
+  var eclaboussures = [];
 
   function dessinerPluie() {
     var rc = document.getElementById("rain-canvas");
@@ -18,10 +21,9 @@
     var ctx = rc.getContext("2d");
     ctx.clearRect(0, 0, W, H);
 
-    // Recuperer la zone exacte du visualiseur / Trou Noir pour ne jamais dessiner dessus
     var vc = document.getElementById("visu-canvas");
     var bhBox = null;
-    if (vc && modeVisu === "bh") {
+    if (vc && typeof modeVisu !== "undefined" && modeVisu === "bh") {
       var vr = vc.getBoundingClientRect();
       var rr = rc.getBoundingClientRect();
       bhBox = {
@@ -35,20 +37,36 @@
     ctx.lineCap = "round";
     for (var i = 0; i < gouttes.length; i++) {
       var g = gouttes[i];
-      g.y += g.spd * (1 + (typeof bass !== "undefined" ? bass * 0.8 : 0));
+      g.y += g.spd * (1 + (typeof bass !== "undefined" ? bass * 0.7 : 0));
       g.x -= g.spd * 0.16;
-      if (g.y > 0.96) { if (window.perturberEau && Math.random() < 0.45) { window.perturberEau(g.x * W, g.y * H, W, H, 1, 24); } g.y = -0.05; g.x = Math.random() * 1.15; }
-      if (g.x < -0.05) { g.x += 1.1; }
 
       var px = g.x * W;
       var py = g.y * H;
 
-      // Exclure toute la zone du Trou Noir Gargantua et de son disque d'accretion
+      var dansBH = false;
       if (bhBox) {
         var nx = (px - bhBox.cx) / bhBox.rx;
         var ny = (py - bhBox.cy) / bhBox.ry;
-        if ((nx * nx + ny * ny) < 1.0) continue;
+        if ((nx * nx + ny * ny) < 1.0) dansBH = true;
       }
+
+      // Impact de la goutte sur la surface de l'eau
+      if (g.y >= g.impactY) {
+        if (!dansBH && px > 10 && px < W - 10 && py > 10 && py < H - 10) {
+          if (window.perturberEau) {
+            window.perturberEau(px, py, W, H, 2, 58);
+          }
+          if (eclaboussures.length < 45) {
+            eclaboussures.push({ x: px, y: py, r: 1.5, a: 0.45 });
+          }
+        }
+        g.y = -0.05;
+        g.x = Math.random() * 1.15;
+        g.impactY = 0.12 + Math.random() * 0.86;
+        continue;
+      }
+
+      if (dansBH) continue;
 
       var grad = ctx.createLinearGradient(px, py, px + g.len * 0.16, py - g.len);
       grad.addColorStop(0, "rgba(186, 230, 253, " + g.op + ")");
@@ -61,9 +79,24 @@
       ctx.lineTo(px + g.len * 0.16, py - g.len);
       ctx.stroke();
     }
+
+    // Petits anneaux d'impact visuels au point de contact des gouttes
+    for (var k = eclaboussures.length - 1; k >= 0; k--) {
+      var ep = eclaboussures[k];
+      ep.r += 0.65;
+      ep.a *= 0.91;
+      if (ep.a < 0.03) { eclaboussures.splice(k, 1); continue; }
+      ctx.strokeStyle = "rgba(186, 230, 253, " + ep.a + ")";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.ellipse(ep.x, ep.y, ep.r * 1.6, ep.r * 0.7, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
 
-  function _loopPluie(){ dessinerPluie(); requestAnimationFrame(_loopPluie); } requestAnimationFrame(_loopPluie);
+  function _loopPluie() {
+    dessinerPluie();
+    requestAnimationFrame(_loopPluie);
+  }
+  requestAnimationFrame(_loopPluie);
 })();
-
-
