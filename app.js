@@ -1,5 +1,10 @@
-var _vortexTimer = null, _vortexAng = 0;
+var _vortexTimer = null, _vortexAng = 0, _debutChargement = 0, _nomAvantChargement = "";
 function setChargement(actif) {
+  if (actif) {
+    _debutChargement = performance.now();
+    var elTitre = document.getElementById("track-title");
+    if (elTitre) _nomAvantChargement = elTitre.innerText;
+  }
   var wrap = document.getElementById("loading-star-wrap");
   if (wrap) wrap.style.display = actif ? "inline-flex" : "none";
   if (actif && !_vortexTimer) {
@@ -63,8 +68,8 @@ window.setVisu = function(m, el) {
 };
 
 window.togglePlay = function() { if (window.pywebview) pywebview.api.play_pause(); };
-window.pisteSuivante = function() { if (window.pywebview) pywebview.api.suivant(); };
-window.pistePrecedente = function() { if (window.pywebview) pywebview.api.precedent(); };
+window.pisteSuivante = function() { if (window.pywebview) { setChargement(true); pywebview.api.suivant(); } };
+window.pistePrecedente = function() { if (window.pywebview) { setChargement(true); pywebview.api.precedent(); } };
 window.toggleBoucle = function() { if (window.pywebview) pywebview.api.toggle_boucle(); };
 window.toggleAlea = function() { if (window.pywebview) pywebview.api.toggle_aleatoire(); };
 window.chercherPos = function(v) { if (window.pywebview) pywebview.api.chercher(parseFloat(v)); };
@@ -239,7 +244,7 @@ _etatEnCours = true;
 pywebview.api.etat().then(function(st) {
 _etatEnCours = false;
 if (!st) return;
-var titreTxt = st.nom || "Sélectionnez un morceau"; if (st.en_lecture || (st.duree && st.duree > 0 && !titreTxt.startsWith("Chargement"))) { setChargement(false); } if (!document.getElementById("track-title").innerText.startsWith("Préparation") || st.en_lecture) { document.getElementById("track-title").innerText = titreTxt; }
+var titreTxt = st.nom || "Sélectionnez un morceau"; var ecoule = performance.now() - _debutChargement; if (ecoule > 450 && st.en_lecture && !titreTxt.startsWith("Chargement") && !titreTxt.startsWith("Préparation")) { setChargement(false); } if (!document.getElementById("track-title").innerText.startsWith("Préparation") || st.en_lecture) { document.getElementById("track-title").innerText = titreTxt; }
 document.getElementById("btn-play").innerText = st.en_lecture ? "❚❚" : "▶";
 document.getElementById("btn-loop").classList.toggle("active", !!st.boucle);
 document.getElementById("btn-shuf").classList.toggle("active", !!st.aleatoire);
