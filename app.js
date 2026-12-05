@@ -347,3 +347,11 @@ setTimeout(function() { if (window.pywebview) { chargerListe(); boucleEtat(); } 
 function _loopBH() { if (window.animer) window.animer(); requestAnimationFrame(_loopBH); }
 requestAnimationFrame(_loopBH);
 
+
+window.changerSource = changerSource;
+setTimeout(function() {
+  ["local", "stream", "fav"].forEach(function(s) {
+    var el = document.getElementById("src-" + s);
+    if (el) el.addEventListener("pointerdown", function(e) { e.stopPropagation(); changerSource(s, el); });
+  });
+}, 300);

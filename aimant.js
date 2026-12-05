@@ -5,7 +5,7 @@
       position: relative;
       overflow: hidden;
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background 0.18s ease !important;
-      transform-style: preserve-3d;
+      transform-style: flat;
       will-change: transform;
     }
     button::after, .track::after, .tab::after, .mag-btn::after, .play-big::after {
@@ -43,7 +43,7 @@
   }
 
   function lancerBrillance(btn) {
-    if (!btn) return;
+    if (!btn || e.buttons !== 0) return;
     btn.classList.remove("sheen-run");
     void btn.offsetWidth;
     btn.classList.add("sheen-run");
@@ -56,7 +56,7 @@
       cibleActuelle = btn;
       lancerBrillance(btn);
     }
-    if (!btn) return;
+    if (!btn || e.buttons !== 0) return;
 
     var r = btn.getBoundingClientRect();
     var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
@@ -81,4 +81,5 @@
     cibleActuelle = null;
   });
 })();
+
 
