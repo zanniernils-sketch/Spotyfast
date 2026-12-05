@@ -346,3 +346,4 @@ window.addEventListener("pywebviewready", function() { chargerListe(); boucleEta
 setTimeout(function() { if (window.pywebview) { chargerListe(); boucleEtat(); } }, 500);
 function _loopBH() { if (window.animer) window.animer(); requestAnimationFrame(_loopBH); }
 requestAnimationFrame(_loopBH);
+
