@@ -126,25 +126,78 @@ window.animer = function() {
   } else if (modeVisu === "nebula") {
     var dxN = gActif ? Math.max(-1, Math.min(1, (sMouseX - cx) / (W * 0.5))) : 0;
     var dyN = gActif ? Math.max(-1, Math.min(1, (sMouseY - cy) / (H * 0.5))) : 0;
-    var radBase = Math.min(W, H) * 0.26 + bass * 42;
-    var rotY = now * 0.45 + dxN * 1.4;
-    var rotX = Math.sin(now * 0.25) * 0.35 + dyN * 1.1;
+    var radBase = Math.min(W, H) * 0.25 + bass * 38;
+    var rotY = now * 0.38 + dxN * 1.65;
+    var rotX = Math.sin(now * 0.22) * 0.38 + dyN * 1.25;
     var cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+    if (bass > 0.52 && bass - lastB > 0.08 && ondes.length < 4) {
+      ondes.push({ r: radBase * 0.35, a: 0.85 });
+    }
+    lastB = bass;
 
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    var coreG = ctx.createRadialGradient(cx, cy, 4, cx, cy, radBase * 1.35);
-    coreG.addColorStop(0, rgba1(0.38 + bass * 0.28));
-    coreG.addColorStop(0.5, rgba2(0.18 + mid * 0.16));
-    coreG.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = coreG; ctx.beginPath(); ctx.arc(cx, cy, radBase * 1.35, 0, Math.PI * 2); ctx.fill();
 
+    // 1. Nuages de gaz nebulaires volumetriques en rotation lente
+    for (var cl = 0; cl < 5; cl++) {
+      var angCl = now * (cl % 2 === 0 ? 0.18 : -0.14) + cl * 1.25;
+      var distCl = radBase * (0.35 + (cl % 3) * 0.22);
+      var clX = cx + Math.cos(angCl) * distCl * 1.25;
+      var clY = cy + Math.sin(angCl) * distCl * 0.75;
+      var clR = radBase * (0.75 + mid * 0.35);
+      var clG = ctx.createRadialGradient(clX, clY, 4, clX, clY, clR);
+      clG.addColorStop(0, cl % 2 === 0 ? rgba1(0.18 + bass * 0.16) : rgba2(0.18 + mid * 0.16));
+      clG.addColorStop(0.55, cl % 2 === 0 ? rgba2(0.08) : rgba1(0.08));
+      clG.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = clG;
+      ctx.beginPath(); ctx.arc(clX, clY, clR, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 2. Coeur stellaire incandescent central
+    var coreG = ctx.createRadialGradient(cx, cy, 2, cx, cy, radBase * 1.15);
+    coreG.addColorStop(0, "rgba(255, 255, 255, " + (0.45 + bass * 0.35) + ")");
+    coreG.addColorStop(0.25, rgba1(0.42 + bass * 0.25));
+    coreG.addColorStop(0.62, rgba2(0.18 + mid * 0.14));
+    coreG.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = coreG; ctx.beginPath(); ctx.arc(cx, cy, radBase * 1.15, 0, Math.PI * 2); ctx.fill();
+
+    // 3. Anneaux gyroscopiques 3D autour de la nebuleuse
+    for (var gr = 0; gr < 2; gr++) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((gr === 0 ? 0.38 : -0.45) + dxN * 0.35);
+      var rRing = radBase * (1.18 + gr * 0.24 + high * 0.14);
+      var tiltY = Math.max(0.18, Math.abs(0.32 + dyN * 0.28 + Math.sin(now * 0.6 + gr) * 0.12));
+      ctx.strokeStyle = gr === 0 ? rgba1(0.36 + high * 0.3) : rgba2(0.34 + mid * 0.28);
+      ctx.lineWidth = 1.4 + high * 1.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rRing, rRing * tiltY, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. Ondes de choc sur les kicks
+    for (var w = ondes.length - 1; w >= 0; w--) {
+      var ow = ondes[w];
+      ow.r += 4.2 + bass * 4.5;
+      ow.a *= 0.93;
+      if (ow.a < 0.03) { ondes.splice(w, 1); continue; }
+      ctx.strokeStyle = rgba1(ow.a * 0.65);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(cx, cy, ow.r, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // 5. Projection 3D de 135 noeuds quantiques avec respiration organique
     var pts3D = [];
-    for (var n = 0; n < 96; n++) {
-      var phi = Math.acos(1 - 2 * ((n + 0.5) / 96));
-      var theta = Math.PI * (1 + Math.sqrt(5)) * n;
+    var totalPts = 135;
+    for (var n = 0; n < totalPts; n++) {
+      var phi = Math.acos(1 - 2 * ((n + 0.5) / totalPts));
+      var theta = Math.PI * (1 + Math.sqrt(5)) * n + Math.sin(now * 0.9 + n * 0.2) * 0.08;
       var sp = sSpec[n % 48] || 0;
-      var rPt = radBase * (0.78 + sp * 0.55);
+      var couche = (n % 3 === 0) ? 0.55 : ((n % 3 === 1) ? 0.88 : 1.15);
+      var rPt = radBase * couche * (0.82 + sp * 0.58);
+
       var x0 = rPt * Math.sin(phi) * Math.cos(theta);
       var y0 = rPt * Math.cos(phi);
       var z0 = rPt * Math.sin(phi) * Math.sin(theta);
@@ -153,23 +206,46 @@ window.animer = function() {
       var z1 = z0 * cosY + x0 * sinY;
       var y2 = y0 * cosX - z1 * sinX;
       var z2 = z1 * cosX + y0 * sinX;
-      var persp = 460 / (460 + z2);
+      var persp = 480 / (480 + z2);
       pts3D.push({ x: cx + x1 * persp, y: cy + y2 * persp, z: z2, p: persp, sp: sp, idx: n });
     }
 
+    // Tri de profondeur (Z-Sorting : du fond vers l'avant)
+    pts3D.sort(function(a, b) { return b.z - a.z; });
+
+    // 6. Filaments synaptiques et arcs electriques entre noeuds proches
     for (var a1 = 0; a1 < pts3D.length; a1++) {
       var pA = pts3D[a1];
+      var depthA = Math.max(0.18, Math.min(1.0, (pA.p - 0.55) * 1.6));
       for (var a2 = a1 + 1; a2 < pts3D.length; a2++) {
         var pB = pts3D[a2];
         var dAB = Math.hypot(pA.x - pB.x, pA.y - pB.y);
-        if (dAB < 54) {
-          ctx.strokeStyle = (a1 % 2 === 0) ? rgba1((1 - dAB / 54) * 0.34) : rgba2((1 - dAB / 54) * 0.34);
-          ctx.lineWidth = 0.9;
+        if (dAB < 56) {
+          var ratio = 1 - dAB / 56;
+          var excite = (pA.sp + pB.sp) * 0.5;
+          if (excite > 0.34 && dAB < 44) {
+            // Arc synaptique blanc incandescent sur les pics audio
+            ctx.strokeStyle = "rgba(255, 255, 255, " + (ratio * depthA * 0.65) + ")";
+            ctx.lineWidth = 1.4;
+          } else {
+            ctx.strokeStyle = (pA.idx % 2 === 0) ? rgba1(ratio * depthA * 0.38) : rgba2(ratio * depthA * 0.38);
+            ctx.lineWidth = 0.85;
+          }
           ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
         }
       }
-      ctx.fillStyle = pA.idx % 3 === 0 ? "rgba(255,255,255,0.95)" : (pA.idx % 2 === 0 ? rgba1(0.9) : rgba2(0.9));
-      ctx.beginPath(); ctx.arc(pA.x, pA.y, Math.max(1.2, (2.2 + pA.sp * 3.8) * pA.p), 0, Math.PI * 2); ctx.fill();
+
+      // Etoile / Noeud lumineux avec halo de profondeur
+      var rStar = Math.max(1.2, (2.1 + pA.sp * 4.4) * pA.p);
+      if (pA.sp > 0.25 && depthA > 0.5) {
+        var hG = ctx.createRadialGradient(pA.x, pA.y, 0, pA.x, pA.y, rStar * 3.4);
+        hG.addColorStop(0, pA.idx % 2 === 0 ? rgba1(0.65 * depthA) : rgba2(0.65 * depthA));
+        hG.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = hG;
+        ctx.beginPath(); ctx.arc(pA.x, pA.y, rStar * 3.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = pA.idx % 3 === 0 ? "rgba(255, 255, 255, " + depthA + ")" : (pA.idx % 2 === 0 ? rgba1(depthA) : rgba2(depthA));
+      ctx.beginPath(); ctx.arc(pA.x, pA.y, rStar, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   } else if (modeVisu === "dna") {
