@@ -4,51 +4,103 @@
 <meta charset="UTF-8">
 <style>
   @import url('https://googleapis.com');
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; user-select: none; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Chakra Petch', sans-serif; letter-spacing: 0.4px; user-select: none; }
   html, body { background: linear-gradient(135deg, #04050a 0%, #0d091c 52%, #24103d 100%) !important; height: 100vh; overflow: hidden; }
-  .glass-shell { height: 100vh; display: flex; flex-direction: column; background: linear-gradient(145deg, rgba(6, 7, 15, 0.88) 0%, rgba(28, 13, 52, 0.78) 100%);  border-radius: 24px; border: 1px solid rgba(255,255,255,0.20); box-shadow: inset 0 1px 1px rgba(255,255,255,0.32), 0 24px 60px rgba(0,0,0,0.6); color: #f8fafc; overflow: hidden; }
-  .topbar { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-bottom: 1px solid rgba(255,255,255,0.10); -webkit-app-region: drag; }
+  .glass-shell { height: 100vh; display: flex; flex-direction: column; background: linear-gradient(145deg, rgba(6, 7, 15, 0.88) 0%, rgba(28, 13, 52, 0.78) 100%);  border-radius: 38px; border: 1px solid rgba(255,255,255,0.14); box-shadow: inset 0 1px 1px rgba(255,255,255,0.32), 0 24px 60px rgba(0,0,0,0.6); color: #f8fafc; overflow: hidden; }
+  .topbar { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-bottom: none; padding-top: 8px; -webkit-app-region: drag; }
   .win-btns { display: flex; gap: 8px; -webkit-app-region: no-drag; }
   .dot { width: 12px; height: 12px; border-radius: 50%; border: none; cursor: pointer; }
   .dot.red { background: #ff5f56; } .dot.yel { background: #ffbd2e; } .dot.grn { background: #27c93f; }
-  .brand { font-weight: 800; letter-spacing: 2px; font-size: 12px; color: #38bdf8; }
+  .brand {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    letter-spacing: 4px;
+    font-size: 15px;
+    background: linear-gradient(90deg, #ffffff 0%, #38bdf8 55%, #c084fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.45));
+  }
   .tabs { display: flex; gap: 4px; background: rgba(255,255,255,0.06); padding: 4px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); -webkit-app-region: no-drag; }
   .tab { background: transparent; border: none; color: rgba(255,255,255,0.65); padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; }
   .tab.active { background: rgba(56,189,248,0.24); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35); }
   .main { flex: 1; display: flex; overflow: hidden; padding: 14px; gap: 14px; }
-  .panel { background: rgba(4, 6, 12, 0.36); border: 1px solid rgba(255,255,255,0.14); border-radius: 20px; display: flex; flex-direction: column; }
+  .panel { background: rgba(4, 6, 12, 0.36); border: 1px solid rgba(255,255,255,0.14); border-radius: 32px; display: flex; flex-direction: column; }
   .sidebar { width: 315px; padding: 14px; gap: 10px; }
   .center { flex: 1; padding: 16px; position: relative; justify-content: space-between; }
   #search { width: 100%; background: rgba(2, 4, 9, 0.48); border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 8px 14px; color: #fff; font-size: 12px; outline: none; }
   #track-count { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; color: rgba(255,255,255,0.55); }
   #playlist { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 4px; }
-  .track { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.04); border: 1px solid transparent; border-radius: 12px; padding: 8px 12px; color: rgba(255,255,255,0.85); font-size: 12px; cursor: pointer; text-align: left; }
+  .track { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.04); border: 1px solid transparent; border-radius: 999px; padding: 8px 12px; color: rgba(255,255,255,0.85); font-size: 12px; cursor: pointer; text-align: left; }
   .track.active { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.45); color: #fff; font-weight: 700; }
-  #visu-canvas { width: 100%; flex: 1; border-radius: 14px; }
-  .controls { display: flex; flex-direction: column; gap: 10px; background: rgba(2, 4, 9, 0.45); padding: 12px 16px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.12); }
+  #visu-canvas { width: 100%; flex: 1; border-radius: 26px; }
+  .controls { display: flex; flex-direction: column; gap: 10px; background: rgba(2, 4, 9, 0.45); padding: 12px 16px; border-radius: 28px; border: 1px solid rgba(255,255,255,0.12); }
   .seek-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: rgba(255,255,255,0.65); }
   input[type=range], button, input { -webkit-app-region: no-drag; }
-  input[type=range] { flex: 1; accent-color: #38bdf8; cursor: pointer; height: 4px; }
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+    transition: background 0.2s ease, height 0.15s ease;
+  }
+  input[type=range]:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffffff 0%, #38bdf8 100%);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+  }
+  input[type=range]::-webkit-slider-thumb:hover,
+  input[type=range]:active::-webkit-slider-thumb {
+    transform: scale(1.28);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 1);
+  }
   .btns-row { display: flex; align-items: center; justify-content: space-between; }
   .transport { display: flex; align-items: center; gap: 10px; }
   .mag-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #f8fafc; border-radius: 999px; padding: 7px 13px; cursor: pointer; font-size: 13px; }
   .mag-btn.active { background: #38bdf8; color: #05070e; font-weight: 800; }
   .play-big { width: 44px; height: 44px; border-radius: 50%; background: #38bdf8; color: #05070e; font-weight: 900; font-size: 15px; border: none; cursor: pointer; }
-  #splash { position: fixed; inset: 0; border-radius: 24px; background: rgba(5,7,12,0.88);  z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.55s ease; }
+  #splash { position: fixed; inset: 0; border-radius: 38px; background: rgba(5,7,12,0.88);  z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.55s ease; }
   #splash h2 { font-family: 'Great Vibes', cursive; font-size: 64px; font-weight: 400; color: #fff; }
   #splash p { font-size: 12px; color: rgba(255,255,255,0.7); letter-spacing: 3px; }
+#time-cur, #time-tot, #bass-val {
+    font-family: 'Orbitron', sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    font-size: 11px;
+    color: rgba(248, 250, 252, 0.9);
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+  }
+  #bass-val {
+    color: #38bdf8;
+    min-width: 44px;
+    text-align: right;
+  }
 </style>
 </head>
 <body>
-  <div class="glass-shell">
+  <div class="glass-shell" style="position:relative;"><canvas id="rain-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
     <div id="splash"><h2>spotiFAST</h2><p>made by nils.znr</p></div>
-    <div class="topbar pywebview-drag-region">
+    <div style="position:relative;z-index:1;" class="topbar pywebview-drag-region">
       <div class="win-btns">
         <button class="dot red" onclick="pywebview.api.fermer()"></button>
         <button class="dot yel" onclick="pywebview.api.minimiser()"></button>
         <button class="dot grn" onclick="chargerListe()"></button>
       </div>
-      <div class="brand">• spotiFAST •</div>
+      <div class="brand"><span style="font-weight:500;opacity:0.9;">spoti</span>FAST</div>
       <div class="tabs">
         <button class="tab active" onclick="setVisu('bh', this)">Black Hole</button>
         <button class="tab" onclick="setVisu('liquid', this)">Anneau</button>
@@ -56,7 +108,7 @@
         <button class="tab" onclick="setVisu('bars', this)">Barres</button>
       </div>
     </div>
-    <div class="main">
+    <div class="main" style="position:relative;z-index:1;">
       <div class="panel sidebar">
         <div class="tabs" style="width:100%;">
           <button class="tab active" style="flex:1;" id="src-local" onclick="changerSource('local', this)">Local</button>
@@ -73,20 +125,20 @@
       </div>
       <div class="panel center">
         <div style="display:flex;align-items:center;gap:10px;">
-          <h1 id="track-title" style="font-size:16px;font-weight:700;">Sélectionnez un morceau</h1><div style="margin-left:auto;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.08);padding:4px 10px;border-radius:999px;"><span style="font-size:10px;font-weight:700;">COULEURS</span><input id="bh-col1" type="color" value="#fef08a" oninput="majCouleursBH()" onmousedown="event.stopPropagation()" style="width:20px;height:20px;border:none;background:none;cursor:pointer;"><input id="bh-col2" type="color" value="#f97316" oninput="majCouleursBH()" onmousedown="event.stopPropagation()" style="width:20px;height:20px;border:none;background:none;cursor:pointer;"></div>
+          <h1 id="track-title" style="font-family:'Syne',sans-serif;letter-spacing:0.6px;font-size:16px;font-weight:700;">Sélectionnez un morceau</h1><div style="margin-left:auto;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.08);padding:4px 10px;border-radius:999px;"><span style="font-size:10px;font-weight:700;">COULEURS</span><input id="bh-col1" type="color" value="#fef08a" oninput="majCouleursBH()" onmousedown="event.stopPropagation()" style="width:20px;height:20px;border:none;background:none;cursor:pointer;"><input id="bh-col2" type="color" value="#f97316" oninput="majCouleursBH()" onmousedown="event.stopPropagation()" style="width:20px;height:20px;border:none;background:none;cursor:pointer;"></div>
           <button id="btn-fav-now" class="mag-btn" style="display:none;padding:3px 10px;font-size:15px;" onclick="toggleFavActuel()">☆</button>
         </div>
         <canvas id="visu-canvas"></canvas>
         <div class="controls">
           <div class="seek-row">
             <span id="time-cur">00:00</span>
-            <input id="seek" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" type="range" min="0" max="100" value="0" oninput="chercherPos(this.value)">
+            <input id="seek" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" type="range" min="0" max="100" step="0.1" value="0" oninput="chercherPos(this.value)">
             <span id="time-tot">00:00</span>
           </div>
           <div class="btns-row">
             <div style="display:flex;align-items:center;gap:8px;width:145px;">
               <span style="font-size:12px;">🔊</span>
-              <input onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" type="range" min="0" max="1" step="0.02" value="0.85" oninput="majVol(this.value)">
+              <input onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" type="range" min="0" max="1" step="0.005" value="0.85" oninput="majVol(this.value)">
             </div>
             <div class="transport">
               <button id="btn-shuf" class="mag-btn" onclick="toggleAlea()">🔀</button>
@@ -95,9 +147,9 @@
               <button class="mag-btn" onclick="pisteSuivante()">⏭</button>
               <button id="btn-loop" class="mag-btn" onclick="toggleBoucle()">🔁</button>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;width:165px;">
+            <div style="display:flex;align-items:center;gap:8px;width:182px;">
               <span style="font-size:10px;font-weight:800;color:#38bdf8;">BASS</span>
-              <input onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" type="range" min="0" max="3" step="0.1" value="0" oninput="document.getElementById('bass-val').innerText=Math.round(this.value*100)+'%'" onchange="changerBass(this.value)">
+              <input onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()" type="range" min="0" max="3" step="0.02" value="0" oninput="document.getElementById('bass-val').innerText=Math.round(this.value*100)+'%'" onchange="changerBass(this.value)">
               <span id="bass-val" style="font-size:10px;width:38px;">0%</span>
             </div>
           </div>
@@ -105,8 +157,11 @@
       </div>
     </div>
   </div>
-  <script src="app.js"></script><script src="gargantua.js"></script>
+  <script src="app.js"></script><script src="gargantua.js"></script><script src="pluie.js"></script><script src="aimant.js"></script><script src="curseur.js"></script>
 </body>
 </html>
+
+
+
 
 

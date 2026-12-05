@@ -1,3 +1,12 @@
+var _seekDrag = false;
+window.addEventListener("pointerup", function() { _seekDrag = false; });
+setTimeout(function() {
+  var skEl = document.getElementById("seek");
+  if (skEl) {
+    skEl.addEventListener("pointerdown", function() { _seekDrag = true; });
+    skEl.addEventListener("input", function() { document.getElementById("time-cur").innerText = fmt(this.value); });
+  }
+}, 300);
 ﻿setTimeout(function() {
   var s = document.getElementById("splash");
   if (s) { s.style.opacity = "0"; setTimeout(function() { s.remove(); }, 600); }
@@ -213,7 +222,7 @@ function boucleEtat() {
 document.getElementById("btn-loop").classList.toggle("active", !!st.boucle);
 document.getElementById("btn-shuf").classList.toggle("active", !!st.aleatoire);
 var sk = document.getElementById("seek");
-if (!sk.matches(":active")) { sk.max = st.duree || 100; sk.value = st.pos || 0; }
+if (!_seekDrag && !sk.matches(":active")) { sk.max = st.duree || 100; sk.value = st.pos || 0; }
 document.getElementById("time-cur").innerText = fmt(st.pos);
 document.getElementById("time-tot").innerText = fmt(st.duree);
 if (st.bass !== undefined) document.getElementById("bass-val").innerText = Math.round(st.bass * 100) + "%";
