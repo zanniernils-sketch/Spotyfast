@@ -10,6 +10,7 @@ from moteur_audio import MoteurAudioBass
 from stream_api import ClientStreamingAudius
 
 DOSSIER_BASE = os.path.dirname(os.path.abspath(__file__))
+os.chdir(DOSSIER_BASE)
 EXTENSIONS_AUDIO = (".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac")
 
 class ApiLecteur:
@@ -17,7 +18,8 @@ class ApiLecteur:
         self.moteur = MoteurAudioBass()
         self.stream_client = ClientStreamingAudius()
         self.fichier_fav = os.path.join(DOSSIER_BASE, "favoris.json")
-        self.favoris = json.load(open(self.fichier_fav, encoding="utf-8")) if os.path.exists(self.fichier_fav) else []
+        try: self.favoris = json.load(open(self.fichier_fav, encoding="utf-8")) if os.path.exists(self.fichier_fav) else []
+        except Exception: self.favoris = []
         self.tous, self.idx, self.boucle, self.alea = [], -1, False, False
         self.titre_stream_actuel, self.file_stream, self.idx_stream = "", [], -1
 
@@ -125,4 +127,6 @@ api.fermer = lambda: fenetre.destroy()
 api.minimiser = lambda: fenetre.minimize()
 ico = os.path.join(DOSSIER_BASE, "logo_spotifast.ico")
 webview.start(icon=ico if os.path.exists(ico) else None)
+
+
 
