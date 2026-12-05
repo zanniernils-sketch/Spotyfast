@@ -126,7 +126,7 @@ window.animer = function() {
   } else if (modeVisu === "nebula") {
     var dxN = gActif ? Math.max(-1, Math.min(1, (sMouseX - cx) / (W * 0.5))) : 0;
     var dyN = gActif ? Math.max(-1, Math.min(1, (sMouseY - cy) / (H * 0.5))) : 0;
-    var nbX = nbX + dxN * 95, nbY = nbY + dyN * 65;
+    var nbX = cx + dxN * 95, nbY = cy + dyN * 65;
     
     var radBase = Math.min(W, H) * 0.285 + bass * 34;
     var rotY = now * 0.26 + dxN * 1.75;
