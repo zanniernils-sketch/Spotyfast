@@ -81,3 +81,14 @@ def extraire_flux_audio(url_ou_id):
         info = ydl.extract_info(cible, download=False)
         if "entries" in info and info["entries"]: info = info["entries"][0]
         return info["url"], info.get("title")
+
+class ClientStreamingAudius:
+    def rechercher(self, requete):
+        return rechercher_stream(requete)
+
+    def url_stream(self, url_ou_id):
+        url, _ = extraire_flux_audio(url_ou_id)
+        return url
+
+    def obtenir_flux(self, url_ou_id):
+        return extraire_flux_audio(url_ou_id)
