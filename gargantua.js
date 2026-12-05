@@ -126,7 +126,8 @@ window.animer = function() {
   } else if (modeVisu === "nebula") {
     var dxN = gActif ? Math.max(-1, Math.min(1, (sMouseX - cx) / (W * 0.5))) : 0;
     var dyN = gActif ? Math.max(-1, Math.min(1, (sMouseY - cy) / (H * 0.5))) : 0;
-    var nx = cx + dxN * 52, ny = cy + dyN * 36;
+    var nbX = nbX + dxN * 95, nbY = nbY + dyN * 65;
+    
     var radBase = Math.min(W, H) * 0.285 + bass * 34;
     var rotY = now * 0.26 + dxN * 1.75;
     var rotX = Math.sin(now * 0.17) * 0.36 + dyN * 1.30;
@@ -140,7 +141,7 @@ window.animer = function() {
     ctx.save();
 
     // 1. Halo cosmique profond multicouche
-    var deepBg = ctx.createRadialGradient(nx, ny, radBase * 0.08, cx, cy, radBase * 1.75);
+    var deepBg = ctx.createRadialGradient(nx, ny, radBase * 0.08, nbX, nbY, radBase * 1.75);
     deepBg.addColorStop(0, rgba1(0.18 + bass * 0.12));
     deepBg.addColorStop(0.42, rgba2(0.15 + mid * 0.11));
     deepBg.addColorStop(0.78, rgba1(0.05));
@@ -165,8 +166,8 @@ window.animer = function() {
       var gz2 = gz1 * cosX + gy0 * sinX;
       var pG = 520 / (520 + gz2);
 
-      var clX = cx + gx1 * pG;
-      var clY = cy + gy2 * pG;
+      var clX = nbX + gx1 * pG;
+      var clY = nbY + gy2 * pG;
       var clR = radBase * (0.32 + (cl % 4) * 0.10 + mid * 0.18) * pG;
       var alphaCl = (0.068 + bass * 0.048) * Math.min(1.2, pG);
 
@@ -195,7 +196,7 @@ window.animer = function() {
         var dy2 = dy0 * cosX - dz1 * sinX;
         var dz2 = dz1 * cosX + dy0 * sinX;
         var pD = 520 / (520 + dz2);
-        var pxD = cx + dx1 * pD, pyD = cy + dy2 * pD;
+        var pxD = nbX + dx1 * pD, pyD = nbY + dy2 * pD;
         if (sDl === 0) ctx.moveTo(pxD, pyD); else ctx.lineTo(pxD, pyD);
       }
       ctx.strokeStyle = "rgba(4, 5, 12, 0.38)";
@@ -223,7 +224,7 @@ window.animer = function() {
         var sy2 = sy0 * cosX - sz1 * sinX;
         var sz2 = sz1 * cosX + sy0 * sinX;
         var pS = 520 / (520 + sz2);
-        var pxS = cx + sx1 * pS, pyS = cy + sy2 * pS;
+        var pxS = nbX + sx1 * pS, pyS = nbY + sy2 * pS;
         if (stp === 0) ctx.moveTo(pxS, pyS); else ctx.lineTo(pxS, pyS);
       }
       ctx.strokeStyle = arm % 2 === 0 ? rgba1((estPrincipal ? 0.24 : 0.14) + bass * 0.18) : rgba2((estPrincipal ? 0.24 : 0.14) + mid * 0.18);
@@ -233,7 +234,7 @@ window.animer = function() {
 
     // 5. Coeur de pulsar cisele + double flare anamorphique croise
     var coreR = radBase * (0.26 + bass * 0.14);
-    var coreG = ctx.createRadialGradient(nx, ny, 1, cx, cy, coreR);
+    var coreG = ctx.createRadialGradient(nx, ny, 1, nbX, nbY, coreR);
     coreG.addColorStop(0, "rgba(255, 255, 255, 0.90)");
     coreG.addColorStop(0.22, rgba1(0.48 + bass * 0.25));
     coreG.addColorStop(0.65, rgba2(0.16));
