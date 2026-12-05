@@ -109,126 +109,38 @@ window.animer = function() {
 
     ctx.globalCompositeOperation = "source-over"; ctx.restore();
   } else if (modeVisu === "liquid") {
-    ctx.strokeStyle = rgba1(1); ctx.lineWidth = 3.5; ctx.beginPath();
-    for (var i = 0; i <= 96; i++) {
-      var a = (i / 96) * Math.PI * 2, rad = 78 + (sSpec[i % 48] || 0) * 125 + bass * 38;
-      var x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    var baseR = Math.min(W, H) * 0.22 + bass * 28;
+    for (var layer = 0; layer < 3; layer++) {
+      var ptsL = [];
+      for (var i = 0; i < 64; i++) {
+        var a = (i / 64) * Math.PI * 2, spL = sSpec[Math.floor((i / 64) * 48)] || 0;
+        var rad = baseR * (0.92 + layer * 0.10) + spL * (68 - layer * 14) + Math.sin(a * (3 + layer) + now * 2) * (8 + mid * 14);
+        ptsL.push({ x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad });
+      }
+      ctx.strokeStyle = layer === 0 ? "rgba(255,255,255,0.9)" : (layer === 1 ? rgba1(0.85) : rgba2(0.78));
+      ctx.lineWidth = 3.2 - layer * 0.7; ctx.beginPath();
+      for (var p = 0; p < 64; p++) {
+        var cP = ptsL[p], nP = ptsL[(p + 1) % 64];
+        if (p === 0) ctx.moveTo((ptsL[63].x + cP.x) * 0.5, (ptsL[63].y + cP.y) * 0.5);
+        ctx.quadraticCurveTo(cP.x, cP.y, (cP.x + nP.x) * 0.5, (cP.y + nP.y) * 0.5);
+      }
+      ctx.closePath(); ctx.stroke();
     }
-    ctx.closePath(); ctx.stroke();
+    ctx.restore();
   } else if (modeVisu === "waves") {
-    ctx.strokeStyle = rgba2(1); ctx.lineWidth = 3.5; ctx.beginPath();
-    for (var j = 0; j < 48; j++) {
-      var wx = (j / 47) * W, wy = cy + Math.sin(now * 4 + j * 0.35) * ((sSpec[j] || 0) * 165 + 4);
-      if (j === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
-    }
-    ctx.stroke();
-  } else if (modeVisu === "nebula") {
-    var dxN = gActif ? Math.max(-1, Math.min(1, (sMouseX - cx) / (W * 0.5))) : 0;
-    var dyN = gActif ? Math.max(-1, Math.min(1, (sMouseY - cy) / (H * 0.5))) : 0;
-    var nbX = cx + dxN * 95, nbY = cy + dyN * 65;
-    var radBase = Math.min(W, H) * 0.285 + bass * 34;
-    var rotY = now * 0.26 + dxN * 1.75;
-    var rotX = Math.sin(now * 0.17) * 0.36 + dyN * 1.30;
-    var cosY = Math.cos(rotY), sinY = Math.sin(rotY), cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-
-    if (bass > 0.50 && bass - lastB > 0.08 && ondes.length < 4) ondes.push({ r: radBase * 0.18, a: 0.85 });
-    lastB = bass;
-
-    ctx.save();
-    var deepBg = ctx.createRadialGradient(nbX, nbY, radBase * 0.08, nbX, nbY, radBase * 1.78);
-    deepBg.addColorStop(0, rgba1(0.18 + bass * 0.12));
-    deepBg.addColorStop(0.42, rgba2(0.15 + mid * 0.11));
-    deepBg.addColorStop(0.78, rgba1(0.05));
-    deepBg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = deepBg; ctx.beginPath(); ctx.arc(nbX, nbY, radBase * 1.78, 0, Math.PI * 2); ctx.fill();
-
-    ctx.globalCompositeOperation = "lighter";
-
-    // 1. Volutes de gaz nebulaire volumetrique 3D
-    for (var cl = 0; cl < 24; cl++) {
-      var tCl = cl / 24, angCl = tCl * Math.PI * 4.0 + now * 0.15, rCl3D = radBase * (0.20 + tCl * 1.02);
-      var gx0 = Math.cos(angCl) * rCl3D * 1.28, gy0 = Math.sin(angCl * 1.6) * radBase * 0.40, gz0 = Math.sin(angCl) * rCl3D * 1.28;
-      var gx1 = gx0 * cosY - gz0 * sinY, gz1 = gz0 * cosY + gx0 * sinY, gy2 = gy0 * cosX - gz1 * sinX, gz2 = gz1 * cosX + gy0 * sinX;
-      var pG = 520 / (520 + gz2), clX = nbX + gx1 * pG, clY = nbY + gy2 * pG;
-      var clR = radBase * (0.32 + (cl % 4) * 0.10 + mid * 0.18) * pG;
-      var alphaCl = (0.068 + bass * 0.048) * Math.min(1.2, pG);
-      var clGrad = ctx.createRadialGradient(clX, clY, 2, clX, clY, clR);
-      clGrad.addColorStop(0, cl % 2 === 0 ? rgba1(alphaCl) : rgba2(alphaCl));
-      clGrad.addColorStop(0.55, cl % 2 === 0 ? rgba2(alphaCl * 0.45) : rgba1(alphaCl * 0.45));
-      clGrad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = clGrad; ctx.beginPath(); ctx.arc(clX, clY, clR, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // 2. Bras spiraux doubles + cometes stellaires trainantes
-    for (var arm = 0; arm < 6; arm++) {
-      var estPrincipal = arm < 3, baseIdx = arm % 3;
-      ctx.beginPath();
-      for (var stp = 0; stp <= 58; stp++) {
-        var tS = stp / 58, angS = tS * Math.PI * 2.5 + baseIdx * (Math.PI * 2 / 3) + (estPrincipal ? 0 : 0.18) - now * 0.34;
-        var spArm = sSpec[(stp + arm * 9) % 48] || 0;
-        var radS = radBase * (0.13 + tS * 1.22 + spArm * (estPrincipal ? 0.15 : 0.22));
-        var sx0 = Math.cos(angS) * radS * 1.22, sy0 = Math.sin(angS * 1.35) * radBase * 0.28 * (baseIdx - 1), sz0 = Math.sin(angS) * radS * 1.22;
-        var sx1 = sx0 * cosY - sz0 * sinY, sz1 = sz0 * cosY + sx0 * sinY, sy2 = sy0 * cosX - sz1 * sinX, sz2 = sz1 * cosX + sy0 * sinX;
-        var pS = 520 / (520 + sz2);
-        if (stp === 0) ctx.moveTo(nbX + sx1 * pS, nbY + sy2 * pS); else ctx.lineTo(nbX + sx1 * pS, nbY + sy2 * pS);
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (var wv = 0; wv < 5; wv++) {
+      var tW = wv / 4;
+      ctx.strokeStyle = wv === 0 ? "rgba(255,255,255,0.88)" : (wv % 2 === 1 ? rgba1(0.75 - tW * 0.35) : rgba2(0.75 - tW * 0.35));
+      ctx.lineWidth = 3.2 - tW * 1.6; ctx.beginPath();
+      for (var j = 0; j < 48; j++) {
+        var uW = j / 47, wx = W * 0.08 + uW * (W * 0.84), spW = sSpec[j] || 0;
+        var wy = cy + Math.sin(now * (3.6 - wv * 0.35) + j * 0.24 + wv * 0.9) * (spW * 145 + 6 + bass * 22) * Math.sin(uW * Math.PI);
+        if (j === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
       }
-      ctx.strokeStyle = arm % 2 === 0 ? rgba1((estPrincipal ? 0.24 : 0.14) + bass * 0.18) : rgba2((estPrincipal ? 0.24 : 0.14) + mid * 0.18);
-      ctx.lineWidth = (estPrincipal ? 1.8 : 0.9) + bass * (estPrincipal ? 1.5 : 0.8);
-      ctx.stroke();
-
-      // Comete lumineuse glissant le long des 3 bras principaux
-      if (estPrincipal) {
-        var tComet = (now * 0.28 + baseIdx * 0.33) % 1.0;
-        for (var cTail = 0; cTail < 10; cTail++) {
-          var tSub = Math.max(0, tComet - cTail * 0.016);
-          var angC = tSub * Math.PI * 2.5 + baseIdx * (Math.PI * 2 / 3) - now * 0.34;
-          var radC = radBase * (0.15 + tSub * 1.22);
-          var cx0 = Math.cos(angC) * radC * 1.22, cy0 = Math.sin(angC * 1.35) * radBase * 0.28 * (baseIdx - 1), cz0 = Math.sin(angC) * radC * 1.22;
-          var cx1 = cx0 * cosY - cz0 * sinY, cz1 = cz0 * cosY + cx0 * sinY, cy2 = cy0 * cosX - cz1 * sinX, cz2 = cz1 * cosX + cy0 * sinX;
-          var pC = 520 / (520 + cz2);
-          var opC = (1 - cTail / 10) * 0.85;
-          ctx.fillStyle = cTail === 0 ? "rgba(255,255,255,0.95)" : (baseIdx % 2 === 0 ? rgba1(opC) : rgba2(opC));
-          ctx.beginPath(); ctx.arc(nbX + cx1 * pC, nbY + cy2 * pC, Math.max(0.8, (3.0 - cTail * 0.24) * pC), 0, Math.PI * 2); ctx.fill();
-        }
-      }
-    }
-
-    // 3. Ondes de choc 3D inclinables sur les kicks
-    for (var w = ondes.length - 1; w >= 0; w--) {
-      var ow = ondes[w];
-      ow.r += 4.2 + bass * 4.4;
-      ow.a *= 0.93;
-      if (ow.a < 0.03) { ondes.splice(w, 1); continue; }
-      ctx.strokeStyle = rgba1(ow.a * 0.55);
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.ellipse(nbX, nbY, ow.r * 1.25, ow.r * Math.max(0.28, Math.abs(sinX) * 0.85 + 0.35), dxN * 0.25, 0, Math.PI * 2);
       ctx.stroke();
     }
-
-    // 4. Coeur de pulsar cisele + double flare anamorphique croise
-    var coreR = radBase * (0.26 + bass * 0.14);
-    var coreG = ctx.createRadialGradient(nbX, nbY, 1, nbX, nbY, coreR);
-    coreG.addColorStop(0, "rgba(255, 255, 255, 0.92)"); coreG.addColorStop(0.22, rgba1(0.48 + bass * 0.25));
-    coreG.addColorStop(0.65, rgba2(0.16)); coreG.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = coreG; ctx.beginPath(); ctx.arc(nbX, nbY, coreR, 0, Math.PI * 2); ctx.fill();
-
-    var flareW = radBase * (1.65 + bass * 0.90);
-    var anamG = ctx.createLinearGradient(nbX - flareW, nbY, nbX + flareW, nbY);
-    anamG.addColorStop(0, "rgba(0,0,0,0)"); anamG.addColorStop(0.35, rgba1(0.20 + high * 0.22));
-    anamG.addColorStop(0.50, "rgba(255, 255, 255, " + (0.62 + bass * 0.35) + ")");
-    anamG.addColorStop(0.65, rgba2(0.20 + high * 0.22)); anamG.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = anamG; ctx.beginPath(); ctx.ellipse(nbX, nbY, flareW, 1.3 + bass * 1.8, dxN * 0.12, 0, Math.PI * 2); ctx.fill();
-
-    // 5. Projection 3D de 340 etoiles et poussieres stellaires (Z-Sorted)
-    var pts3D = [], totalPts = 340;
-    for (var n = 0; n < totalPts; n++) {
-      var sp = sSpec[n % 48] || 0, x0, y0, z0;
-      if (n < 110) {
-        var bIdx = n % 3, tB = n / 110, angB = tB * Math.PI * 2.5 + bIdx * (Math.PI * 2 / 3) - now * 0.34 + ((n * 17) % 10 - 5) * 0.04;
-        var radB = radBase * (0.16 + tB * 1.22 + sp * 0.16);
-        x0 = Math.cos(angB) * radB * 1.22; y0 = Math.sin(angB * 1.35) * radBase * 0.28 * (bIdx - 1); z0 = Math.sin(angB) * radB * 1.22;
-    
+    ctx.restore();
   }
 };
