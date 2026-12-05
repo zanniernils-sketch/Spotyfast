@@ -1,4 +1,4 @@
-﻿(function() {
+(function() {
   var cv = document.createElement("canvas");
   cv.id = "water-refraction-canvas";
   cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;";
@@ -11,6 +11,7 @@
   var taille = COLS * ROWS;
   var buf1 = new Float32Array(taille);
   var buf2 = new Float32Array(taille);
+  window._viderGrilleEau = function() { buf1.fill(0); buf2.fill(0); };
   var amortissement = 0.968;
 
   // Pre-calcul de la carte du fond noir -> violet pour la vraie refraction de Snell

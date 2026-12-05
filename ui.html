@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -267,6 +267,10 @@ function _majEtatVisibilite() {
       var c = document.getElementById(id);
       if (c) { c.width = 1; c.height = 1; }
     });
+    if (window._viderGrilleEau) window._viderGrilleEau();
+    if (window.pywebview && pywebview.api && pywebview.api.optimiser_ram_bg) {
+      pywebview.api.optimiser_ram_bg();
+    }
   }
 }
 document.addEventListener("visibilitychange", _majEtatVisibilite);

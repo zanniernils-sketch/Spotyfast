@@ -1,4 +1,17 @@
-﻿import os, json, random, time, ctypes
+import ctypes, gc
+
+def _liberer_ram_windows():
+    gc.collect()
+    try:
+        pid = os.getpid()
+        h = ctypes.windll.kernel32.OpenProcess(0x0100 | 0x0400, False, pid)
+        if h:
+            ctypes.windll.kernel32.SetProcessWorkingSetSize(h, -1, -1)
+            ctypes.windll.kernel32.CloseHandle(h)
+    except Exception:
+        pass
+
+import os, json, random, time, ctypes
 import webview
 
 try:
