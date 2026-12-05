@@ -350,216 +350,80 @@ ctx.beginPath(); ctx.arc(pA.x, pA.y, Math.max(0.65, rStar), 0, Math.PI * 2); ctx
 }
 ctx.restore();
   } else if (modeVisu === "dna") {
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
     var spanW = W * 0.76, startX = W * 0.12, ampH = H * (0.23 + bass * 0.11);
-    var brin1 = [], brin2 = [];
-
     for (var d = 0; d < 48; d++) {
-      var tD = d / 47;
-      var xD = startX + tD * spanW;
-      var phase = tD * Math.PI * 3.4 - now * 2.4;
-      var spD = sSpec[d] || 0;
-      var rAmp = ampH * (0.72 + spD * 0.85);
-      var y1 = cy + Math.sin(phase) * rAmp;
-      var y2 = cy - Math.sin(phase) * rAmp;
-      var z1 = Math.cos(phase);
-      brin1.push({ x: xD, y: y1, z: z1, sp: spD });
-      brin2.push({ x: xD, y: y2, z: -z1, sp: spD });
-
-      // Barreau lumineux degrade reliant les 2 helices
+      var tD = d / 47, xD = startX + tD * spanW, phase = tD * Math.PI * 3.4 - now * 2.4, spD = sSpec[d] || 0;
+      var rAmp = ampH * (0.72 + spD * 0.85), y1 = cy + Math.sin(phase) * rAmp, y2 = cy - Math.sin(phase) * rAmp, z1 = Math.cos(phase);
       var gradBar = ctx.createLinearGradient(xD, y1, xD, y2);
-      gradBar.addColorStop(0, rgba1(0.32 + spD * 0.55));
-      gradBar.addColorStop(0.5, "rgba(255,255,255," + (0.20 + spD * 0.55) + ")");
-      gradBar.addColorStop(1, rgba2(0.32 + spD * 0.55));
-      ctx.strokeStyle = gradBar;
-      ctx.lineWidth = 1.4 + spD * 2.2;
+      gradBar.addColorStop(0, rgba1(0.35 + spD * 0.55)); gradBar.addColorStop(0.5, "rgba(255,255,255,0.4)"); gradBar.addColorStop(1, rgba2(0.35 + spD * 0.55));
+      ctx.strokeStyle = gradBar; ctx.lineWidth = 1.5 + spD * 2.2;
       ctx.beginPath(); ctx.moveTo(xD, y1); ctx.lineTo(xD, y2); ctx.stroke();
-    }
-
-    // Rubans continus reliant les spheres de chaque brin
-    for (var bIdx = 0; bIdx < 2; bIdx++) {
-      var arrB = bIdx === 0 ? brin1 : brin2;
-      ctx.strokeStyle = bIdx === 0 ? rgba1(0.65) : rgba2(0.65);
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      for (var k = 0; k < arrB.length; k++) {
-        if (k === 0) ctx.moveTo(arrB[k].x, arrB[k].y);
-        else ctx.lineTo(arrB[k].x, arrB[k].y);
-      }
-      ctx.stroke();
-
-      for (var m = 0; m < arrB.length; m++) {
-        var ptD = arrB[m];
-        var radN = Math.max(2.2, (3.2 + ptD.sp * 4.4) * (1 + ptD.z * 0.30));
-        if (ptD.z > 0.2) {
-          var hD = ctx.createRadialGradient(ptD.x, ptD.y, 0, ptD.x, ptD.y, radN * 2.8);
-          hD.addColorStop(0, bIdx === 0 ? rgba1(0.55) : rgba2(0.55));
-          hD.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = hD; ctx.beginPath(); ctx.arc(ptD.x, ptD.y, radN * 2.8, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.fillStyle = ptD.z > 0.5 ? "rgba(255,255,255,0.95)" : (bIdx === 0 ? rgba1(0.95) : rgba2(0.95));
-        ctx.beginPath(); ctx.arc(ptD.x, ptD.y, radN, 0, Math.PI * 2); ctx.fill();
-      }
+      ctx.fillStyle = rgba1(0.95); ctx.beginPath(); ctx.arc(xD, y1, Math.max(2.4, (3.4 + spD * 4.2) * (1 + z1 * 0.3)), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rgba2(0.95); ctx.beginPath(); ctx.arc(xD, y2, Math.max(2.4, (3.4 + spD * 4.2) * (1 - z1 * 0.3)), 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   } else if (modeVisu === "prism") {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.globalCompositeOperation = "lighter";
+    ctx.save(); ctx.translate(cx, cy); ctx.globalCompositeOperation = "lighter";
     var maxR = Math.min(W, H) * 0.38;
-    var sommetsPrev = null;
-
     for (var ring = 0; ring < 7; ring++) {
-      var rr = ring / 6;
-      var sides = 6;
-      var rPoly = maxR * (0.20 + rr * 0.80) + (sSpec[ring * 6] || 0) * 42 + bass * 24;
+      var rr = ring / 6, rPoly = maxR * (0.20 + rr * 0.80) + (sSpec[ring * 6] || 0) * 42 + bass * 24;
       var rotP = now * (ring % 2 === 0 ? 0.32 : -0.24) + rr * 0.55;
-      var sommets = [];
-
-      ctx.strokeStyle = ring % 2 === 0 ? rgba1(0.80 - rr * 0.35) : rgba2(0.80 - rr * 0.35);
-      ctx.lineWidth = 2.6 - rr * 0.9 + high * 1.4;
+      ctx.strokeStyle = ring % 2 === 0 ? rgba1(0.85 - rr * 0.35) : rgba2(0.85 - rr * 0.35);
+      ctx.lineWidth = 2.5 - rr * 0.8 + high * 1.4;
       ctx.beginPath();
-      for (var v = 0; v <= sides; v++) {
-        var angV = rotP + (v / sides) * Math.PI * 2;
-        var spV = 1 + (sSpec[(v * 6 + ring * 3) % 48] || 0) * 0.22;
-        var vx = Math.cos(angV) * rPoly * spV;
-        var vy = Math.sin(angV) * rPoly * spV;
-        if (v < sides) sommets.push({ x: vx, y: vy });
+      for (var v = 0; v <= 6; v++) {
+        var angV = rotP + (v / 6) * Math.PI * 2, spV = 1 + (sSpec[(v * 6 + ring * 3) % 48] || 0) * 0.22;
+        var vx = Math.cos(angV) * rPoly * spV, vy = Math.sin(angV) * rPoly * spV;
         if (v === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
       }
-      ctx.closePath();
-      ctx.stroke();
-
-      // Rayons prismatiques 3D reliant chaque couche a la precedente
-      if (sommetsPrev) {
-        ctx.strokeStyle = "rgba(255, 255, 255, " + (0.22 - rr * 0.14) + ")";
-        ctx.lineWidth = 0.9;
-        for (var sv = 0; sv < sides; sv++) {
-          ctx.beginPath();
-          ctx.moveTo(sommetsPrev[sv].x, sommetsPrev[sv].y);
-          ctx.lineTo(sommets[sv].x, sommets[sv].y);
-          ctx.stroke();
-        }
-      }
-      sommetsPrev = sommets;
+      ctx.closePath(); ctx.stroke();
     }
-
-    var pCore = ctx.createRadialGradient(0, 0, 2, 0, 0, maxR * 0.52);
-    pCore.addColorStop(0, "rgba(255,255,255," + (0.55 + bass * 0.35) + ")");
-    pCore.addColorStop(0.42, rgba1(0.32));
-    pCore.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = pCore; ctx.beginPath(); ctx.arc(0, 0, maxR * 0.52, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   } else if (modeVisu === "liquid") {
-    // Anneau liquide organique lisse (3 membranes Bezier entrelacees sans pointes)
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
     var baseR = Math.min(W, H) * 0.22 + bass * 28;
-
-    var haloL = ctx.createRadialGradient(cx, cy, baseR * 0.3, cx, cy, baseR * 1.75);
-    haloL.addColorStop(0, rgba1(0.24 + bass * 0.22));
-    haloL.addColorStop(0.55, rgba2(0.14 + mid * 0.14));
-    haloL.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = haloL; ctx.beginPath(); ctx.arc(cx, cy, baseR * 1.75, 0, Math.PI * 2); ctx.fill();
-
     for (var layer = 0; layer < 3; layer++) {
-      var nbPts = 64;
       var ptsL = [];
-      for (var i = 0; i < nbPts; i++) {
-        var a = (i / nbPts) * Math.PI * 2;
-        var spIdx = Math.floor((i / nbPts) * 48);
-        var spL = sSpec[spIdx] || 0;
-        var ondeDouce = Math.sin(a * (3 + layer) + now * (2.2 - layer * 0.5)) * (8 + mid * 14);
-        var rad = baseR * (0.92 + layer * 0.10) + spL * (68 - layer * 14) + ondeDouce;
+      for (var i = 0; i < 64; i++) {
+        var a = (i / 64) * Math.PI * 2, spL = sSpec[Math.floor((i / 64) * 48)] || 0;
+        var rad = baseR * (0.92 + layer * 0.10) + spL * (68 - layer * 14) + Math.sin(a * (3 + layer) + now * 2) * (8 + mid * 14);
         ptsL.push({ x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad });
       }
-
-      ctx.strokeStyle = layer === 0 ? "rgba(255,255,255,0.88)" : (layer === 1 ? rgba1(0.82) : rgba2(0.75));
-      ctx.lineWidth = 3.2 - layer * 0.7;
-      ctx.beginPath();
-      for (var p = 0; p < nbPts; p++) {
-        var pCurr = ptsL[p];
-        var pNext = ptsL[(p + 1) % nbPts];
-        var xc = (pCurr.x + pNext.x) * 0.5;
-        var yc = (pCurr.y + pNext.y) * 0.5;
-        if (p === 0) {
-          var pPrev = ptsL[nbPts - 1];
-          ctx.moveTo((pPrev.x + pCurr.x) * 0.5, (pPrev.y + pCurr.y) * 0.5);
-        }
-        ctx.quadraticCurveTo(pCurr.x, pCurr.y, xc, yc);
+      ctx.strokeStyle = layer === 0 ? "rgba(255,255,255,0.9)" : (layer === 1 ? rgba1(0.85) : rgba2(0.78));
+      ctx.lineWidth = 3.2 - layer * 0.7; ctx.beginPath();
+      for (var p = 0; p < 64; p++) {
+        var cP = ptsL[p], nP = ptsL[(p + 1) % 64];
+        if (p === 0) ctx.moveTo((ptsL[63].x + cP.x) * 0.5, (ptsL[63].y + cP.y) * 0.5);
+        ctx.quadraticCurveTo(cP.x, cP.y, (cP.x + nP.x) * 0.5, (cP.y + nP.y) * 0.5);
       }
-      ctx.closePath();
-      ctx.stroke();
+      ctx.closePath(); ctx.stroke();
     }
     ctx.restore();
   } else if (modeVisu === "waves") {
-    // Ruban d'ondes harmoniques multicouches (5 vagues fluides avec halo)
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    var wSpan = W * 0.84, wStart = W * 0.08;
-
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
     for (var wv = 0; wv < 5; wv++) {
       var tW = wv / 4;
-      ctx.strokeStyle = wv === 0 ? "rgba(255,255,255,0.85)" : (wv % 2 === 1 ? rgba1(0.72 - tW * 0.35) : rgba2(0.72 - tW * 0.35));
-      ctx.lineWidth = 3.2 - tW * 1.6;
-      ctx.beginPath();
+      ctx.strokeStyle = wv === 0 ? "rgba(255,255,255,0.88)" : (wv % 2 === 1 ? rgba1(0.75 - tW * 0.35) : rgba2(0.75 - tW * 0.35));
+      ctx.lineWidth = 3.2 - tW * 1.6; ctx.beginPath();
       for (var j = 0; j < 48; j++) {
-        var uW = j / 47;
-        var envW = Math.sin(uW * Math.PI);
-        var wx = wStart + uW * wSpan;
-        var spW = sSpec[j] || 0;
-        var freq = 3.2 + wv * 0.65;
-        var phaseW = now * (3.6 - wv * 0.35) + j * 0.24 + wv * 0.9;
-        var wy = cy + Math.sin(phaseW) * (spW * 145 + 6 + bass * 22) * envW * (1 - tW * 0.22);
+        var uW = j / 47, wx = W * 0.08 + uW * (W * 0.84), spW = sSpec[j] || 0;
+        var wy = cy + Math.sin(now * (3.6 - wv * 0.35) + j * 0.24 + wv * 0.9) * (spW * 145 + 6 + bass * 22) * Math.sin(uW * Math.PI);
         if (j === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
       }
       ctx.stroke();
     }
     ctx.restore();
   } else {
-    // Barres spectrales symetriques haute definition avec reflet miroir
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    var nbB = 48;
-    var totalW = W * 0.80, startX0 = W * 0.10;
-    var stepB = totalW / nbB, barW = stepB * 0.62;
-    var baseY = cy + 28;
-
-    // Ligne d'horizon lumineuse
-    var lineG = ctx.createLinearGradient(startX0, baseY, startX0 + totalW, baseY);
-    lineG.addColorStop(0, "rgba(0,0,0,0)");
-    lineG.addColorStop(0.5, rgba1(0.55));
-    lineG.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.strokeStyle = lineG; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(startX0, baseY); ctx.lineTo(startX0 + totalW, baseY); ctx.stroke();
-
-    for (var b = 0; b < nbB; b++) {
-      var spB = sSpec[b] || 0;
-      var bh = Math.max(5, spB * (H * 0.44));
-      var bx0 = startX0 + b * stepB + (stepB - barW) * 0.5;
-
-      // Barre principale vers le haut
-      var gradTop = ctx.createLinearGradient(bx0, baseY - bh, bx0, baseY);
-      gradTop.addColorStop(0, "rgba(255,255,255,0.95)");
-      gradTop.addColorStop(0.35, rgba1(0.90));
-      gradTop.addColorStop(1, rgba2(0.45));
-      ctx.fillStyle = gradTop;
-      ctx.beginPath();
-      ctx.roundRect(bx0, baseY - bh, barW, bh, 999);
-      ctx.fill();
-
-      // Reflet miroir doux sous la ligne d'horizon
-      var refH = bh * 0.42;
-      var gradBot = ctx.createLinearGradient(bx0, baseY + 3, bx0, baseY + 3 + refH);
-      gradBot.addColorStop(0, rgba2(0.35));
-      gradBot.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = gradBot;
-      ctx.beginPath();
-      ctx.roundRect(bx0, baseY + 3, barW, refH, 999);
-      ctx.fill();
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    var totalW = W * 0.80, startX0 = W * 0.10, stepB = totalW / 48, barW = stepB * 0.62, baseY = cy + 28;
+    for (var b = 0; b < 48; b++) {
+      var bh = Math.max(5, (sSpec[b] || 0) * (H * 0.44)), bx0 = startX0 + b * stepB + (stepB - barW) * 0.5;
+      var gT = ctx.createLinearGradient(bx0, baseY - bh, bx0, baseY);
+      gT.addColorStop(0, "rgba(255,255,255,0.95)"); gT.addColorStop(0.4, rgba1(0.90)); gT.addColorStop(1, rgba2(0.45));
+      ctx.fillStyle = gT; ctx.fillRect(bx0, baseY - bh, barW, bh);
+      ctx.fillStyle = rgba2(0.28); ctx.fillRect(bx0, baseY + 3, barW, bh * 0.4);
     }
     ctx.restore();
-  }
   }
 };
