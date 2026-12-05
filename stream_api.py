@@ -1,54 +1,50 @@
 ﻿import json, urllib.request, urllib.parse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import yt_dlp
 
-def _req_json(url, timeout=5):
+def _req_json(url, timeout=3):
     req = urllib.request.Request(url, headers={"User-Agent": "spotiFAST/2.0"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8", errors="ignore"))
 
-def _chercher_ytdlp(prefixe, source_tag, requete, limite):
-    opts = {"quiet": True, "no_warnings": True, "extract_flat": True, "skip_download": True}
+def _chercher_ytdlp(prefixe, tag, q, lim):
+    opts = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist", "skip_download": True, "socket_timeout": 3}
     res = []
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(f"{prefixe}{limite}:{requete}", download=False)
+            info = ydl.extract_info(f"{prefixe}{lim}:{q}", download=False)
             for e in (info.get("entries") or []):
                 if not e: continue
                 vid = e.get("id") or ""
                 url = e.get("url") or e.get("webpage_url") or (f"https://youtube.com{vid}" if prefixe == "ytsearch" else "")
-                if not url: continue
-                res.append({"id": f"{source_tag}_{vid}", "url": url, "nom": e.get("title") or "Sans titre", "duree": int(e.get("duration") or 0), "source": source_tag})
+                if url:
+                    res.append({"id": f"{tag}_{vid}", "url": url, "nom": e.get("title") or "Sans titre", "duree": int(e.get("duration") or 0), "source": tag})
     except Exception:
         pass
     return res
 
-def _chercher_audius(requete, limite=15):
+def _chercher_deezer(q, lim=20):
     res = []
     try:
-        q = urllib.parse.quote(requete)
-        data = _req_json(f"https://audius.co{q}&app_name=spotiFAST")
-        for t in (data.get("data") or [])[:limite]:
-            tid = t.get("id")
-            if not tid: continue
-            artiste = (t.get("user") or {}).get("name") or ""
-            titre = f"{artiste} - {t.get('title')}" if artiste else (t.get("title") or "Sans titre")
-            res.append({"id": f"AUDIUS_{tid}", "url": f"https://audius.co{tid}/stream?app_name=spotiFAST", "nom": titre, "duree": int(t.get("duration") or 0), "source": "AUDIUS"})
-    except Exception:
-        pass
-    return res
-
-def _chercher_deezer(requete, limite=15):
-    res = []
-    try:
-        q = urllib.parse.quote(requete)
-        data = _req_json(f"https://deezer.com{q}&limit={limite}")
+        data = _req_json(f"https://deezer.com{urllib.parse.quote(q)}&limit={lim}")
         for t in (data.get("data") or []):
-            did = t.get("id")
-            artiste = (t.get("artist") or {}).get("name") or ""
-            titre = f"{artiste} - {t.get('title')}" if artiste else (t.get("title") or "")
-            if not titre: continue
-            res.append({"id": f"DZ_{did}", "url": f"ytsearch1:{titre} audio", "nom": titre, "duree": int(t.get("duration") or 0), "source": "DZ"})
+            art = (t.get("artist") or {}).get("name") or ""
+            nom = f"{art} - {t.get('title')}" if art else (t.get("title") or "")
+            if nom:
+                res.append({"id": f"DZ_{t.get('id')}", "url": f"ytsearch1:{nom} audio", "nom": nom, "duree": int(t.get("duration") or 0), "source": "DZ"})
+    except Exception:
+        pass
+    return res
+
+def _chercher_itunes(q, lim=20):
+    res = []
+    try:
+        data = _req_json(f"https://apple.com{urllib.parse.quote(q)}&media=music&limit={lim}")
+        for t in (data.get("results") or []):
+            art, trk = t.get("artistName") or "", t.get("trackName") or ""
+            nom = f"{art} - {trk}" if art else trk
+            if nom:
+                res.append({"id": f"IT_{t.get('trackId')}", "url": f"ytsearch1:{nom} audio", "nom": nom, "duree": int((t.get("trackTimeMillis") or 0) // 1000), "source": "APPLE"})
     except Exception:
         pass
     return res
@@ -56,12 +52,22 @@ def _chercher_deezer(requete, limite=15):
 def rechercher_stream(requete):
     q = (requete or "").strip()
     if not q: return {"ok": True, "pistes": []}
-    with ThreadPoolExecutor(max_workers=4) as ex:
-        f_yt = ex.submit(_chercher_ytdlp, "ytsearch", "YT", q, 25)
-        f_sc = ex.submit(_chercher_ytdlp, "scsearch", "SC", q, 20)
-        f_au = ex.submit(_chercher_audius, q, 15)
-        f_dz = ex.submit(_chercher_deezer, q, 15)
-        listes = [f_yt.result(), f_sc.result(), f_au.result(), f_dz.result()]
+    ex = ThreadPoolExecutor(max_workers=4)
+    futs = [
+        ex.submit(_chercher_deezer, q, 20),
+        ex.submit(_chercher_itunes, q, 20),
+        ex.submit(_chercher_ytdlp, "ytsearch", "YT", q, 20),
+        ex.submit(_chercher_ytdlp, "scsearch", "SC", q, 15)
+    ]
+    listes = []
+    try:
+        for f in as_completed(futs, timeout=4.5):
+            try: listes.append(f.result(timeout=0.1))
+            except Exception: pass
+    except Exception:
+        pass
+    ex.shutdown(wait=False, cancel_futures=True)
+
     pistes, vus = [], set()
     for i in range(max((len(l) for l in listes), default=0)):
         for l in listes:
@@ -73,22 +79,14 @@ def rechercher_stream(requete):
     return {"ok": True, "pistes": pistes, "erreur": "" if pistes else "Aucun résultat trouvé."}
 
 def extraire_flux_audio(url_ou_id):
-    if url_ou_id.startswith("http") and "/stream?app_name=" in url_ou_id:
-        return url_ou_id, None
     cible = url_ou_id if (url_ou_id.startswith("http") or url_ou_id.startswith("ytsearch")) else f"https://youtube.com{url_ou_id}"
-    opts = {"format": "bestaudio/best", "quiet": True, "no_warnings": True, "noplaylist": True}
+    opts = {"format": "bestaudio/best", "quiet": True, "no_warnings": True, "noplaylist": True, "socket_timeout": 6}
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(cible, download=False)
         if "entries" in info and info["entries"]: info = info["entries"][0]
         return info["url"], info.get("title")
 
 class ClientStreamingAudius:
-    def rechercher(self, requete):
-        return rechercher_stream(requete)
-
-    def url_stream(self, url_ou_id):
-        url, _ = extraire_flux_audio(url_ou_id)
-        return url
-
-    def obtenir_flux(self, url_ou_id):
-        return extraire_flux_audio(url_ou_id)
+    def rechercher(self, requete): return rechercher_stream(requete)
+    def url_stream(self, url_ou_id): return extraire_flux_audio(url_ou_id)[0]
+    def obtenir_flux(self, url_ou_id): return extraire_flux_audio(url_ou_id)
