@@ -1,36 +1,59 @@
-(function() {
+﻿(function() {
   var cv = document.createElement("canvas");
   cv.id = "water-refraction-canvas";
   cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;";
   var shell = document.querySelector(".glass-shell");
   (shell || document.body).prepend(cv);
 
-  // Grille haute precision (340 x 212) pour une refraction optique sans pixelisation
   var COLS = 340;
   var ROWS = 212;
   var taille = COLS * ROWS;
   var buf1 = new Float32Array(taille);
   var buf2 = new Float32Array(taille);
-  window._viderGrilleEau = function() { buf1.fill(0); buf2.fill(0); };
-  var amortissement = 0.968;
+  var masqueObstacles = new Uint8Array(taille);
+  var amortissement = 0.969;
 
-  // Pre-calcul de la carte du fond noir -> violet pour la vraie refraction de Snell
+  window._viderGrilleEau = function() { buf1.fill(0); buf2.fill(0); };
+
+  // Cartographier les bords des panneaux vitres pour que les vagues rebondissent dessus
+  function majMasqueObstacles() {
+    masqueObstacles.fill(0);
+    var W = window.innerWidth || 1060;
+    var H = window.innerHeight || 660;
+    var blocs = document.querySelectorAll(".panel, .player-bar");
+    blocs.forEach(function(el) {
+      var r = el.getBoundingClientRect();
+      var x1 = Math.max(2, Math.floor((r.left / W) * COLS));
+      var x2 = Math.min(COLS - 3, Math.floor((r.right / W) * COLS));
+      var y1 = Math.max(2, Math.floor((r.top / H) * ROWS));
+      var y2 = Math.min(ROWS - 3, Math.floor((r.bottom / H) * ROWS));
+      // Marquer uniquement le contour (bordure) pour laisser l'eau circuler dedans ET rebondir sur les parois
+      for (var x = x1; x <= x2; x++) {
+        masqueObstacles[y1 * COLS + x] = 1;
+        masqueObstacles[y2 * COLS + x] = 1;
+      }
+      for (var y = y1; y <= y2; y++) {
+        masqueObstacles[y * COLS + x1] = 1;
+        masqueObstacles[y * COLS + x2] = 1;
+      }
+    });
+  }
+  setTimeout(majMasqueObstacles, 400);
+  window.addEventListener("resize", majMasqueObstacles);
+
+  // Carte de fond noir -> violet profond pour la refraction optique
   var fondRGB = new Uint8Array(taille * 3);
   for (var fy = 0; fy < ROWS; fy++) {
     for (var fx = 0; fx < COLS; fx++) {
       var u = fx / COLS;
       var v = fy / ROWS;
       var diag = Math.min(1, Math.max(0, (u * 0.55 + v * 0.45)));
-      // Degrade exact du fond (#04050a -> #0d091c -> #24103d) + subtile lueur centrale
       var dxC = u - 0.56, dyC = v - 0.50;
-      var halo = Math.exp(-(dxC * dxC * 9 + dyC * dyC * 12)) * 18;
-      var r = 4 + Math.pow(diag, 1.5) * 34 + halo * 1.1;
-      var g = 5 + Math.pow(diag, 1.7) * 12 + halo * 0.6;
-      var b = 10 + Math.pow(diag, 1.3) * 54 + halo * 0.9;
+      var halo = Math.exp(-(dxC * dxC * 9 + dyC * dyC * 12)) * 22;
       var i3 = (fy * COLS + fx) * 3;
-      fondRGB[i3]     = Math.min(255, r);
-      fondRGB[i3 + 1] = Math.min(255, g);
-      fondRGB[i3 + 2] = Math.min(255, b);
+      fondRGB[i3]     = Math.min(255, 5 + Math.pow(diag, 1.5) * 36 + halo * 1.15);
+      fondRGB[i3 + 1] = Math.min(255, 6 + Math.pow(diag, 1.7) * 14 + halo * 0.65);
+      fondRGB[i3 + 2] = Math.min(255, 12 + Math.pow(diag, 1.3) * 58 + halo * 0.95);
     }
   }
 
@@ -61,11 +84,13 @@
       for (var dx = -rayon; dx <= rayon; dx++) {
         var nx = gx + dx;
         if (nx < 2 || nx >= COLS - 2) continue;
+        var idx = ny * COLS + nx;
+        if (masqueObstacles[idx]) continue;
         var d2 = dx * dx + dy * dy;
         if (d2 <= r2) {
           var norm = Math.sqrt(d2) / rayon;
           var falloff = Math.cos(norm * Math.PI * 0.5);
-          buf1[ny * COLS + nx] += force * falloff * falloff;
+          buf1[idx] += force * falloff * falloff;
         }
       }
     }
@@ -81,10 +106,12 @@
       for (var dx = -rMax; dx <= rMax; dx++) {
         var nx = gx + dx;
         if (nx < 2 || nx >= COLS - 2) continue;
+        var idx = ny * COLS + nx;
+        if (masqueObstacles[idx]) continue;
         var d = Math.sqrt(dx * dx + dy * dy);
         if (d <= rMax) {
           var profil = Math.cos((d / rayon) * Math.PI);
-          buf1[ny * COLS + nx] -= profondeur * profil;
+          buf1[idx] -= profondeur * profil;
         }
       }
     }
@@ -109,7 +136,7 @@
     var W = window.innerWidth || 1060;
     var H = window.innerHeight || 660;
     var p = Math.max(0.25, charge);
-    window.perturberEau(rx, ry, W, H, Math.round(2 + p * 3), 175 + p * 330);
+    window.perturberEau(rx, ry, W, H, Math.round(2 + p * 3), 185 + p * 340);
     clique = false;
     charge = 0;
   }
@@ -127,10 +154,10 @@
       prevRx = rx;
       prevRy = ry;
 
-      var ax = (tx - rx) * 0.08;
-      var ay = (ty - ry) * 0.08;
-      vx = (vx + ax) * 0.68;
-      vy = (vy + ay) * 0.68;
+      var ax = (tx - rx) * 0.085;
+      var ay = (ty - ry) * 0.085;
+      vx = (vx + ax) * 0.66;
+      vy = (vy + ay) * 0.66;
       rx += vx;
       ry += vy;
 
@@ -138,29 +165,41 @@
       if (dist > 0.35) {
         var dirX = (rx - prevRx) / dist;
         var dirY = (ry - prevRy) / dist;
+        var perpX = -dirY;
+        var perpY = dirX;
         var steps = Math.min(10, Math.ceil(dist / 2.4));
-        var force = Math.min(72, 13 + dist * 2.9);
+        var force = Math.min(76, 14 + dist * 3.0);
 
         for (var s = 1; s <= steps; s++) {
           var t = s / steps;
           var cx = prevRx + (rx - prevRx) * t;
           var cy = prevRy + (ry - prevRy) * t;
-          window.perturberEau(cx + dirX * 3, cy + dirY * 3, W, H, 2, force);
-          window.perturberEau(cx - dirX * 4, cy - dirY * 4, W, H, 2, -force * 0.65);
+          // Sillage de Kelvin double : surpression frontale + depression arriere + ridules laterales
+          window.perturberEau(cx + dirX * 3.5, cy + dirY * 3.5, W, H, 2, force);
+          window.perturberEau(cx - dirX * 4.5, cy - dirY * 4.5, W, H, 2, -force * 0.68);
+          if (dist > 3.5 && s % 2 === 0) {
+            window.perturberEau(cx + perpX * 5, cy + perpY * 5, W, H, 1, force * 0.32);
+            window.perturberEau(cx - perpX * 5, cy - perpY * 5, W, H, 1, force * 0.32);
+          }
         }
       }
 
       if (clique) {
         charge = Math.min(1.0, charge + 0.018);
-        creerMenisque(rx, ry, W, H, Math.round(3 + charge * 3), 20 + charge * 35);
+        creerMenisque(rx, ry, W, H, Math.round(3 + charge * 3), 22 + charge * 36);
       }
     }
 
-    // Propagation physique + Refraction de Snell + Caustiques de courbure + Dispersion RGB
     for (var y = 1; y < ROWS - 1; y++) {
       var row = y * COLS;
       for (var x = 1; x < COLS - 1; x++) {
         var idx = row + x;
+        if (masqueObstacles[idx]) {
+          buf2[idx] = 0;
+          pixels[idx * 4 + 3] = 0;
+          continue;
+        }
+
         var val = (
           buf1[idx - 1] +
           buf1[idx + 1] +
@@ -172,44 +211,32 @@
 
         var nx = buf2[idx - 1] - buf2[idx + 1];
         var ny = buf2[idx - COLS] - buf2[idx + COLS];
-        // Laplacien : mesure la convergence de la lumiere (vraies caustiques au fond de l'eau)
         var laplacien = (buf2[idx - 1] + buf2[idx + 1] + buf2[idx - COLS] + buf2[idx + COLS]) - 4.0 * buf2[idx];
         var pente = Math.abs(nx) + Math.abs(ny);
 
         var pIdx = idx * 4;
-        if (pente > 0.25 || Math.abs(laplacien) > 0.35) {
-          // Decalage des rayons lumineux (indice de refraction de l'eau n = 1.333)
-          var offX = Math.round(nx * 0.14);
-          var offY = Math.round(ny * 0.14);
+        if (pente > 0.22 || Math.abs(laplacien) > 0.30) {
+          var offX = Math.round(nx * 0.15);
+          var offY = Math.round(ny * 0.15);
 
-          // Dispersion chromatique : le bleu et le rouge devies legerement differemment
           var sxR = Math.min(COLS - 1, Math.max(0, x + offX));
           var syR = Math.min(ROWS - 1, Math.max(0, y + offY));
-          var sxB = Math.min(COLS - 1, Math.max(0, x + Math.round(nx * 0.19)));
-          var syB = Math.min(ROWS - 1, Math.max(0, y + Math.round(ny * 0.19)));
+          var sxB = Math.min(COLS - 1, Math.max(0, x + Math.round(nx * 0.21)));
+          var syB = Math.min(ROWS - 1, Math.max(0, y + Math.round(ny * 0.21)));
 
           var rBase = fondRGB[(syR * COLS + sxR) * 3];
           var gBase = fondRGB[(syR * COLS + sxR) * 3 + 1];
           var bBase = fondRGB[(syB * COLS + sxB) * 3 + 2];
 
-          // Eclairage speculaire de Fresnel (lumiere venant du haut-gauche)
           var spec = Math.max(0, nx * 0.65 + ny * 0.85);
-          var refl = Math.pow(spec, 1.35) * 1.95;
+          var refl = Math.pow(spec, 1.30) * 2.15;
+          var caustique = Math.max(0, laplacien) * 1.75;
+          var ombre = Math.max(0, -(nx * 0.65 + ny * 0.85)) * 0.58;
 
-          // Caustiques (concentration lumineuse dans les creux convergents)
-          var caustique = Math.max(0, laplacien) * 1.55;
-
-          // Ombre de pente opposee a la lumiere
-          var ombre = Math.max(0, -(nx * 0.65 + ny * 0.85)) * 0.55;
-
-          var rOut = Math.max(0, rBase - ombre + refl * 0.82 + caustique * 0.55);
-          var gOut = Math.max(0, gBase - ombre + refl * 0.94 + caustique * 0.85);
-          var bOut = Math.max(0, bBase - ombre * 0.6 + refl * 1.15 + caustique * 1.15);
-
-          pixels[pIdx]     = Math.min(255, rOut);
-          pixels[pIdx + 1] = Math.min(255, gOut);
-          pixels[pIdx + 2] = Math.min(255, bOut);
-          pixels[pIdx + 3] = Math.min(235, (pente * 1.45 + Math.abs(laplacien) * 1.2) * 1.35);
+          pixels[pIdx]     = Math.min(255, Math.max(0, rBase - ombre + refl * 0.85 + caustique * 0.60));
+          pixels[pIdx + 1] = Math.min(255, Math.max(0, gBase - ombre + refl * 0.96 + caustique * 0.92));
+          pixels[pIdx + 2] = Math.min(255, Math.max(0, bBase - ombre * 0.6 + refl * 1.22 + caustique * 1.25));
+          pixels[pIdx + 3] = Math.min(240, (pente * 1.50 + Math.abs(laplacien) * 1.25) * 1.38);
         } else {
           pixels[pIdx + 3] = 0;
         }
@@ -227,12 +254,12 @@
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(off, 0, 0, W, H);
 
-    // Reflet Fresnel subtil au point de contact sous le verre
     if (actif) {
-      var rFresnel = 24 + (clique ? charge * 16 : 0);
+      var bPulse = (typeof bass !== "undefined" ? bass * 14 : 0);
+      var rFresnel = 26 + bPulse + (clique ? charge * 18 : 0);
       var g = ctx.createRadialGradient(rx, ry, 0, rx, ry, rFresnel);
-      g.addColorStop(0, "rgba(240, 249, 255, 0.13)");
-      g.addColorStop(0.55, "rgba(125, 211, 252, 0.04)");
+      g.addColorStop(0, "rgba(240, 249, 255, 0.16)");
+      g.addColorStop(0.55, "rgba(56, 189, 248, 0.06)");
       g.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = g;
       ctx.beginPath();
